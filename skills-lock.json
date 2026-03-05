@@ -20,6 +20,11 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "computedHash": "37421b1b516e0181a04199e8191d320da79dc384779ceb69004fd561f9e5a783"
+    },
+    "skill-creator": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "computedHash": "e513e29a52533c4dd0aff72964c80d2d43c6fe9619ecb8766aabcd117e2b1acd"
     }
   }
 }
