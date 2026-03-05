@@ -1,0 +1,11 @@
+{
+  "name": "script-05.03.2026",
+  "version": "0.0.0",
+  "scripts": {
+    "start": "sky up src",
+    "box": "sky box src dist"
+  },
+  "devDependencies": {
+    "skyup": "0.0.7"
+  }
+}
