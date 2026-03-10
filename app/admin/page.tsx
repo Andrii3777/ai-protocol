@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Prisma } from "@prisma/client";
 import { unstable_noStore as noStore } from "next/cache";
 
+import { AdminTreeClient } from "@/app/admin/AdminTreeClient";
 import { prisma } from "@/lib/prisma";
 
 type CategoryRow = {
@@ -29,11 +29,16 @@ type TreeCategory = {
     id: string;
     title: string;
     badge: string | null;
+    description: string | null;
+    image: string | null;
+    link: string;
+    order: number;
   }[];
   documents: {
     id: string;
     title: string;
     slug: string;
+    categoryId: string | null;
   }[];
 };
 
@@ -79,6 +84,10 @@ async function getAdminTree() {
         id: true,
         title: true,
         badge: true,
+        description: true,
+        image: true,
+        link: true,
+        order: true,
         categoryId: true,
       },
       orderBy: [{ order: "asc" }, { title: "asc" }],
@@ -106,6 +115,10 @@ async function getAdminTree() {
       id: item.id,
       title: item.title,
       badge: item.badge,
+      description: item.description,
+      image: item.image,
+      link: item.link,
+      order: item.order,
     });
     itemMap.set(item.categoryId, list);
   }
@@ -121,6 +134,7 @@ async function getAdminTree() {
       id: document.id,
       title: document.title,
       slug: document.slug,
+      categoryId: document.categoryId,
     });
     documentMap.set(document.categoryId, list);
   }
@@ -158,113 +172,6 @@ async function getAdminTree() {
   return roots;
 }
 
-type CategoryNodeProps = {
-  category: TreeCategory;
-};
-
-function CategoryNode({ category }: CategoryNodeProps) {
-  return (
-    <li className="tree-node">
-      <article className="tree-card">
-        <div className="tree-card__content">
-          <div className="tree-card__title-row">
-            <span className="tree-card__emoji" aria-hidden="true">
-              {category.emoji}
-            </span>
-            <div>
-              <h2 className="tree-card__title">{category.name}</h2>
-              <p className="tree-card__slug">/{category.slug}</p>
-            </div>
-          </div>
-
-          {category.description ? (
-            <p className="tree-card__description">{category.description}</p>
-          ) : null}
-
-          <div className="tree-card__meta">
-            <span>{category.children.length} subcategories</span>
-            <span>{category.items.length} tools</span>
-            <span>{category.documents.length} documents</span>
-          </div>
-        </div>
-
-        <div className="tree-card__actions">
-          <button className="tree-action" type="button">
-            Edit
-          </button>
-          <button className="tree-action" type="button">
-            Add
-          </button>
-          <button className="tree-action tree-action--danger" type="button">
-            Delete
-          </button>
-        </div>
-      </article>
-
-      {category.items.length > 0 ? (
-        <ul className="tree-leaf-list">
-          {category.items.map((item) => (
-            <li key={item.id} className="tree-leaf">
-              <div className="tree-leaf__content">
-                <span className="tree-leaf__type">Tool</span>
-                <span className="tree-leaf__title">{item.title}</span>
-                {item.badge ? <span className="tree-leaf__badge">{item.badge}</span> : null}
-              </div>
-
-              <div className="tree-leaf__actions">
-                <button className="tree-action" type="button">
-                  Edit
-                </button>
-                <button className="tree-action" type="button">
-                  Add
-                </button>
-                <button className="tree-action tree-action--danger" type="button">
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {category.documents.length > 0 ? (
-        <ul className="tree-leaf-list">
-          {category.documents.map((document) => (
-            <li key={document.id} className="tree-leaf">
-              <div className="tree-leaf__content">
-                <span className="tree-leaf__type">Document</span>
-                <Link className="tree-leaf__title tree-leaf__title--link" href={`/docs/${document.slug}`}>
-                  {document.title}
-                </Link>
-              </div>
-
-              <div className="tree-leaf__actions">
-                <button className="tree-action" type="button">
-                  Edit
-                </button>
-                <button className="tree-action" type="button">
-                  Add
-                </button>
-                <button className="tree-action tree-action--danger" type="button">
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {category.children.length > 0 ? (
-        <ul className="tree-children">
-          {category.children.map((child) => (
-            <CategoryNode key={child.id} category={child} />
-          ))}
-        </ul>
-      ) : null}
-    </li>
-  );
-}
-
 export default async function AdminPage() {
   const tree = await getAdminTree();
 
@@ -279,33 +186,9 @@ export default async function AdminPage() {
           </p>
         </div>
 
-        <div className="admin-page__root-actions">
-          <button className="tree-action tree-action--solid" type="button">
-            Add Root Category
-          </button>
-          <button className="tree-action" type="button">
-            Add Tool
-          </button>
-          <button className="tree-action" type="button">
-            Add Document
-          </button>
-        </div>
       </div>
 
-      {tree.length > 0 ? (
-        <ul className="tree-root">
-          {tree.map((category) => (
-            <CategoryNode key={category.id} category={category} />
-          ))}
-        </ul>
-      ) : (
-        <div className="admin-page__empty">
-          <h2 className="admin-page__empty-title">No content yet</h2>
-          <p className="admin-page__empty-copy">
-            Start by adding a root category, then expand the tree with tools and documents.
-          </p>
-        </div>
-      )}
+      <AdminTreeClient tree={tree} />
     </section>
   );
 }

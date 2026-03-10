@@ -582,6 +582,90 @@ select {
   color: #9d2b2b;
 }
 
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(22, 15, 9, 0.45);
+  backdrop-filter: blur(8px);
+  z-index: 50;
+}
+
+.popup {
+  width: min(640px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: #fffaf0;
+  box-shadow: var(--shadow);
+}
+
+.popup__header,
+.popup__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.popup__title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.popup__close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.popup__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.popup__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popup__field input,
+.popup__field textarea,
+.popup__field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(45, 31, 20, 0.16);
+  border-radius: 16px;
+  background: #fffdf8;
+}
+
+.popup__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.popup__error {
+  margin: 0;
+  color: #9d2b2b;
+}
+
+.popup__hint {
+  margin: 0;
+  color: var(--muted);
+}
+
 .tree-leaf-list {
   display: flex;
   flex-direction: column;
