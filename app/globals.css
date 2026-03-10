@@ -134,6 +134,122 @@ select {
   color: var(--muted);
 }
 
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.home__intro {
+  max-width: 760px;
+  padding: 8px 4px;
+}
+
+.home__eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.home__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 4.8rem);
+  line-height: 0.95;
+}
+
+.home__copy {
+  max-width: 640px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.category-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 320px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 248, 234, 0.92)),
+    var(--surface-strong);
+  box-shadow: var(--shadow);
+}
+
+.category-card__emoji {
+  font-size: 2rem;
+}
+
+.category-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.category-card__title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.category-card__description {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.category-card__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 96px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: #fff7ef;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.category-card__link:hover {
+  transform: translateY(-1px);
+  background: var(--accent-strong);
+}
+
+.home__empty {
+  padding: 28px;
+  border: 1px dashed rgba(45, 31, 20, 0.2);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.home__empty-title {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+.home__empty-copy {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
 @media (max-width: 900px) {
   .shell {
     padding: 18px;
@@ -147,5 +263,15 @@ select {
 
   .shell__nav {
     justify-content: flex-start;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .category-grid {
+    grid-template-columns: 1fr;
   }
 }
