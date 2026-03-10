@@ -18,7 +18,15 @@ export function ItemCard({ title, description, image, link, badge, documents = [
     <article className="item-card">
       <div className="item-card__media">
         {image ? (
-          <img alt="" className="item-card__image" src={image} />
+          <>
+            <img
+              alt=""
+              aria-hidden="true"
+              className="item-card__image item-card__image--blur"
+              src={image}
+            />
+            <img alt={title} className="item-card__image item-card__image--fit" src={image} />
+          </>
         ) : (
           <div className="item-card__image item-card__image--placeholder">No preview</div>
         )}
@@ -38,24 +46,24 @@ export function ItemCard({ title, description, image, link, badge, documents = [
         <p className="item-card__description">
           {description ?? "No description yet. Open the external tool page for more details."}
         </p>
-
-        {documents.length > 0 ? (
-          <div className="item-card__documents">
-            <span className="item-card__documents-label">Documents</span>
-            <div className="item-card__documents-list">
-              {documents.map((document) => (
-                <Link
-                  key={document.id}
-                  className="item-card__document-link"
-                  href={`/docs/${document.slug}`}
-                >
-                  {document.title}
-                </Link>
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
+
+      {documents.length > 0 ? (
+        <div className="item-card__documents">
+          <span className="item-card__documents-label">Documents:</span>
+          <div className="item-card__documents-list">
+            {documents.map((document) => (
+              <Link
+                key={document.id}
+                className="item-card__document-link"
+                href={`/docs/${document.slug}`}
+              >
+                {document.title}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

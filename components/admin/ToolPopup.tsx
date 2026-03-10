@@ -4,10 +4,15 @@ import { Badge } from "@prisma/client";
 import { useEffect, useState, useTransition } from "react";
 
 import { extractToolMetadata, saveTool } from "@/app/admin/actions";
+import { PositionList } from "@/components/admin/PositionList";
 
 type ToolPopupProps = {
   open: boolean;
   categoryId: string;
+  siblings: {
+    id: string;
+    label: string;
+  }[];
   item?: {
     id: string;
     title: string;
@@ -15,20 +20,19 @@ type ToolPopupProps = {
     image: string | null;
     link: string;
     badge: string | null;
-    order: number;
   } | null;
   onClose: () => void;
 };
 
 const badgeOptions = Object.values(Badge);
 
-export function ToolPopup({ open, categoryId, item, onClose }: ToolPopupProps) {
+export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPopupProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [link, setLink] = useState("");
   const [badge, setBadge] = useState("");
-  const [order, setOrder] = useState(0);
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
   const [overrideMetadata, setOverrideMetadata] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [metadataStatus, setMetadataStatus] = useState<string | null>(null);
@@ -44,7 +48,6 @@ export function ToolPopup({ open, categoryId, item, onClose }: ToolPopupProps) {
     setImage(item?.image ?? "");
     setLink(item?.link ?? "");
     setBadge(item?.badge ?? "");
-    setOrder(item?.order ?? 0);
     setOverrideMetadata(Boolean(item));
     setError(null);
     setMetadataStatus(null);
@@ -78,6 +81,11 @@ export function ToolPopup({ open, categoryId, item, onClose }: ToolPopupProps) {
     return null;
   }
 
+  const siblingIds = orderedIds.filter((id) => id !== item?.id && id !== "__draft__");
+  const positionIndex = item?.id
+    ? Math.max(0, orderedIds.indexOf(item.id))
+    : Math.max(0, orderedIds.indexOf("__draft__"));
+
   function handleSubmit() {
     startTransition(async () => {
       const result = await saveTool({
@@ -88,7 +96,8 @@ export function ToolPopup({ open, categoryId, item, onClose }: ToolPopupProps) {
         image,
         link,
         badge: badge || null,
-        order,
+        siblingIds,
+        positionIndex,
       });
 
       if (!result.ok) {
@@ -159,11 +168,12 @@ export function ToolPopup({ open, categoryId, item, onClose }: ToolPopupProps) {
           </label>
 
           <label className="popup__field">
-            <span>Order</span>
-            <input
-              type="number"
-              value={order}
-              onChange={(event) => setOrder(Number(event.target.value))}
+            <span>Position</span>
+            <PositionList
+              currentId={item?.id}
+              draftLabel={title || "New tool"}
+              items={siblings}
+              onChange={setOrderedIds}
             />
           </label>
 

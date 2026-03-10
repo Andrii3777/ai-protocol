@@ -43,9 +43,18 @@ type TreeCategory = {
   }[];
 };
 
+type SiblingOption = {
+  id: string;
+  label: string;
+};
+
 type PopupState =
   | { type: "none" }
-  | { type: "category-create"; parentId: string | null }
+  | {
+      type: "category-create";
+      parentId: string | null;
+      siblings: SiblingOption[];
+    }
   | {
       type: "category-edit";
       category: {
@@ -53,11 +62,15 @@ type PopupState =
         name: string;
         description: string | null;
         emoji: string;
-        order: number;
         parentId: string | null;
       };
+      siblings: SiblingOption[];
     }
-  | { type: "tool-create"; categoryId: string }
+  | {
+      type: "tool-create";
+      categoryId: string;
+      siblings: SiblingOption[];
+    }
   | {
       type: "tool-edit";
       categoryId: string;
@@ -68,8 +81,8 @@ type PopupState =
         image: string | null;
         link: string;
         badge: string | null;
-        order: number;
       };
+      siblings: SiblingOption[];
     }
   | { type: "document-create"; categoryId?: string | null; itemId?: string | null }
   | {
@@ -87,10 +100,25 @@ type AdminTreeClientProps = {
   tree: TreeCategory[];
 };
 
+function toCategorySiblings(categories: TreeCategory[]): SiblingOption[] {
+  return categories.map((category) => ({
+    id: category.id,
+    label: category.name,
+  }));
+}
+
+function toToolSiblings(items: TreeCategory["items"]): SiblingOption[] {
+  return items.map((item) => ({
+    id: item.id,
+    label: item.title,
+  }));
+}
+
 export function AdminTreeClient({ tree }: AdminTreeClientProps) {
   const [popup, setPopup] = useState<PopupState>({ type: "none" });
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   function closePopup() {
     setPopup({ type: "none" });
@@ -116,10 +144,178 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
     });
   }
 
-  function CategoryNode({ category }: { category: TreeCategory }) {
+  function isExpanded(key: string, defaultValue: boolean) {
+    return expanded[key] ?? defaultValue;
+  }
+
+  function toggleExpanded(key: string, defaultValue: boolean) {
+    setExpanded((current) => ({
+      ...current,
+      [key]: !(current[key] ?? defaultValue),
+    }));
+  }
+
+  function ToolNode({
+    categoryId,
+    item,
+    siblings,
+  }: {
+    categoryId: string;
+    item: TreeCategory["items"][number];
+    siblings: SiblingOption[];
+  }) {
+    const toolKey = `tool:${item.id}`;
+    const toolExpanded = isExpanded(toolKey, false);
+    const hasDocuments = item.documents.length > 0;
+
+    return (
+      <li className="tree-branch">
+        <div className={`tree-leaf${hasDocuments ? "" : " tree-leaf--no-toggle"}`}>
+          {hasDocuments ? (
+            <button
+              aria-expanded={toolExpanded}
+              className="tree-toggle tree-toggle--leaf tree-toggle--corner"
+              onClick={() => toggleExpanded(toolKey, false)}
+              type="button"
+            >
+              <span className="tree-toggle__chevron" aria-hidden="true" />
+            </button>
+          ) : null}
+
+          <div className="tree-leaf__content">
+            <span className="tree-leaf__type">Tool</span>
+            <span className="tree-leaf__title">{item.title}</span>
+            {item.badge ? <span className="tree-leaf__badge">{item.badge}</span> : null}
+            {hasDocuments ? (
+              <span className="tree-leaf__count">
+                {item.documents.length} {item.documents.length === 1 ? "doc" : "docs"}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="tree-leaf__actions">
+            <button
+              className="tree-action"
+              onClick={() =>
+                setPopup({
+                  type: "tool-edit",
+                  categoryId,
+                  siblings,
+                  item: {
+                    id: item.id,
+                    title: item.title,
+                    description: item.description,
+                    image: item.image,
+                    link: item.link,
+                    badge: item.badge,
+                  },
+                })
+              }
+              type="button"
+            >
+              Edit
+            </button>
+            <button
+              className="tree-action"
+              onClick={() => setPopup({ type: "document-create", itemId: item.id })}
+              type="button"
+            >
+              Add Document
+            </button>
+            <button
+              className="tree-action tree-action--danger"
+              onClick={() => handleDelete("item", item.id, "Delete this tool and its documents?")}
+              type="button"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+
+        {!toolExpanded && hasDocuments ? (
+          <button
+            aria-label={`Expand ${item.title}`}
+            className="tree-stack tree-stack--leaf"
+            onClick={() => toggleExpanded(toolKey, false)}
+            type="button"
+          >
+            <span className="tree-stack__layer tree-stack__layer--one" />
+            <span className="tree-stack__layer tree-stack__layer--two" />
+          </button>
+        ) : null}
+
+        {toolExpanded && hasDocuments ? (
+          <ul className="tree-leaf-list tree-leaf-list--nested">
+            {item.documents.map((document) => (
+              <li key={document.id} className="tree-leaf tree-leaf--nested">
+                <div className="tree-leaf__content">
+                  <span className="tree-leaf__type">Tool Doc</span>
+                  <Link className="tree-leaf__title tree-leaf__title--link" href={`/docs/${document.slug}`}>
+                    {document.title}
+                  </Link>
+                </div>
+
+                <div className="tree-leaf__actions">
+                  <button
+                    className="tree-action"
+                    onClick={() =>
+                      setPopup({
+                        type: "document-edit",
+                        document: {
+                          id: document.id,
+                          title: document.title,
+                          itemId: document.itemId,
+                          blocks: document.blocks,
+                        },
+                      })
+                    }
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="tree-action tree-action--danger"
+                    onClick={() => handleDelete("document", document.id, "Delete this document?")}
+                    type="button"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </li>
+    );
+  }
+
+  function CategoryNode({
+    category,
+    siblings,
+  }: {
+    category: TreeCategory;
+    siblings: SiblingOption[];
+  }) {
+    const categoryKey = `category:${category.id}`;
+    const categoryExpanded = isExpanded(categoryKey, false);
+    const hasChildren =
+      category.items.length > 0 || category.documents.length > 0 || category.children.length > 0;
+    const toolSiblings = toToolSiblings(category.items);
+
     return (
       <li className="tree-node">
-        <article className="tree-card">
+        <article className={`tree-card${hasChildren ? "" : " tree-card--no-toggle"}`}>
+          {hasChildren ? (
+            <button
+              aria-expanded={categoryExpanded}
+              className="tree-toggle tree-toggle--corner"
+              onClick={() => toggleExpanded(categoryKey, false)}
+              type="button"
+            >
+              <span className="tree-toggle__chevron" aria-hidden="true" />
+            </button>
+          ) : null}
+
           <div className="tree-card__content">
             <div className="tree-card__title-row">
               <span className="tree-card__emoji" aria-hidden="true">
@@ -148,12 +344,12 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
               onClick={() =>
                 setPopup({
                   type: "category-edit",
+                  siblings,
                   category: {
                     id: category.id,
                     name: category.name,
                     description: category.description,
                     emoji: category.emoji,
-                    order: category.order,
                     parentId: category.parentId,
                   },
                 })
@@ -164,14 +360,26 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
             </button>
             <button
               className="tree-action"
-              onClick={() => setPopup({ type: "category-create", parentId: category.id })}
+              onClick={() =>
+                setPopup({
+                  type: "category-create",
+                  parentId: category.id,
+                  siblings: toCategorySiblings(category.children),
+                })
+              }
               type="button"
             >
               Add Category
             </button>
             <button
               className="tree-action"
-              onClick={() => setPopup({ type: "tool-create", categoryId: category.id })}
+              onClick={() =>
+                setPopup({
+                  type: "tool-create",
+                  categoryId: category.id,
+                  siblings: toolSiblings,
+                })
+              }
               type="button"
             >
               Add Tool
@@ -199,62 +407,30 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
           </div>
         </article>
 
-        {category.items.length > 0 ? (
+        {!categoryExpanded && hasChildren ? (
+          <button
+            aria-label={`Expand ${category.name}`}
+            className="tree-stack"
+            onClick={() => toggleExpanded(categoryKey, false)}
+            type="button"
+          >
+            <span className="tree-stack__layer tree-stack__layer--one" />
+            <span className="tree-stack__layer tree-stack__layer--two" />
+          </button>
+        ) : null}
+
+        {categoryExpanded && category.items.length > 0 ? (
           <ul className="tree-leaf-list">
             {category.items.map((item) => (
-              <li key={item.id} className="tree-leaf">
-                <div className="tree-leaf__content">
-                  <span className="tree-leaf__type">Tool</span>
-                  <span className="tree-leaf__title">{item.title}</span>
-                  {item.badge ? <span className="tree-leaf__badge">{item.badge}</span> : null}
-                </div>
-
-                <div className="tree-leaf__actions">
-                  <button
-                    className="tree-action"
-                    onClick={() =>
-                      setPopup({
-                        type: "tool-edit",
-                        categoryId: category.id,
-                        item: {
-                          id: item.id,
-                          title: item.title,
-                          description: item.description,
-                          image: item.image,
-                          link: item.link,
-                          badge: item.badge,
-                          order: item.order,
-                        },
-                      })
-                    }
-                    type="button"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="tree-action"
-                    onClick={() => setPopup({ type: "document-create", itemId: item.id })}
-                    type="button"
-                  >
-                    Add
-                  </button>
-                  <button
-                    className="tree-action tree-action--danger"
-                    onClick={() => handleDelete("item", item.id, "Delete this tool and its documents?")}
-                    type="button"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
+              <ToolNode key={item.id} categoryId={category.id} item={item} siblings={toolSiblings} />
             ))}
           </ul>
         ) : null}
 
-        {category.documents.length > 0 ? (
+        {categoryExpanded && category.documents.length > 0 ? (
           <ul className="tree-leaf-list">
             {category.documents.map((document) => (
-              <li key={document.id} className="tree-leaf">
+              <li key={document.id} className="tree-leaf tree-leaf--no-toggle">
                 <div className="tree-leaf__content">
                   <span className="tree-leaf__type">Document</span>
                   <Link className="tree-leaf__title tree-leaf__title--link" href={`/docs/${document.slug}`}>
@@ -285,7 +461,7 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                     onClick={() => setPopup({ type: "document-create", categoryId: category.id })}
                     type="button"
                   >
-                    Add
+                    Add Document
                   </button>
                   <button
                     className="tree-action tree-action--danger"
@@ -300,57 +476,10 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
           </ul>
         ) : null}
 
-        {category.items.length > 0 ? (
-          <ul className="tree-leaf-list">
-            {category.items.flatMap((item) =>
-              item.documents.map((document) => (
-                <li key={document.id} className="tree-leaf tree-leaf--nested">
-                  <div className="tree-leaf__content">
-                    <span className="tree-leaf__type">Tool Doc</span>
-                    <Link
-                      className="tree-leaf__title tree-leaf__title--link"
-                      href={`/docs/${document.slug}`}
-                    >
-                      {document.title}
-                    </Link>
-                  </div>
-
-                  <div className="tree-leaf__actions">
-                    <button
-                      className="tree-action"
-                      onClick={() =>
-                        setPopup({
-                          type: "document-edit",
-                          document: {
-                            id: document.id,
-                            title: document.title,
-                            itemId: document.itemId,
-                            blocks: document.blocks,
-                          },
-                        })
-                      }
-                      type="button"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="tree-action tree-action--danger"
-                      onClick={() => handleDelete("document", document.id, "Delete this document?")}
-                      type="button"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              )),
-            )}
-          </ul>
-        ) : null}
-
-        {category.children.length > 0 ? (
+        {categoryExpanded && category.children.length > 0 ? (
           <ul className="tree-children">
             {category.children.map((child) => (
-              <CategoryNode key={child.id} category={child} />
+              <CategoryNode key={child.id} category={child} siblings={toCategorySiblings(category.children)} />
             ))}
           </ul>
         ) : null}
@@ -363,7 +492,13 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
       <div className="admin-page__root-actions">
         <button
           className="tree-action tree-action--solid"
-          onClick={() => setPopup({ type: "category-create", parentId: null })}
+          onClick={() =>
+            setPopup({
+              type: "category-create",
+              parentId: null,
+              siblings: toCategorySiblings(tree),
+            })
+          }
           type="button"
         >
           Add Root Category
@@ -375,7 +510,7 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
       {tree.length > 0 ? (
         <ul className="tree-root">
           {tree.map((category) => (
-            <CategoryNode key={category.id} category={category} />
+            <CategoryNode key={category.id} category={category} siblings={toCategorySiblings(tree)} />
           ))}
         </ul>
       ) : (
@@ -392,6 +527,9 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
         onClose={closePopup}
         open={popup.type === "category-create" || popup.type === "category-edit"}
         parentId={popup.type === "category-create" ? popup.parentId : null}
+        siblings={
+          popup.type === "category-create" || popup.type === "category-edit" ? popup.siblings : []
+        }
       />
       <ToolPopup
         categoryId={
@@ -400,6 +538,7 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
         item={popup.type === "tool-edit" ? popup.item : null}
         onClose={closePopup}
         open={popup.type === "tool-create" || popup.type === "tool-edit"}
+        siblings={popup.type === "tool-create" || popup.type === "tool-edit" ? popup.siblings : []}
       />
       <DocumentPopup
         categoryId={popup.type === "document-create" ? popup.categoryId : null}

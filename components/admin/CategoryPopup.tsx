@@ -3,26 +3,36 @@
 import { useEffect, useState, useTransition } from "react";
 
 import { saveCategory } from "@/app/admin/actions";
+import { PositionList } from "@/components/admin/PositionList";
 
 type CategoryPopupProps = {
   open: boolean;
   parentId?: string | null;
+  siblings: {
+    id: string;
+    label: string;
+  }[];
   category?: {
     id: string;
     name: string;
     description: string | null;
     emoji: string;
-    order: number;
     parentId: string | null;
   } | null;
   onClose: () => void;
 };
 
-export function CategoryPopup({ open, parentId, category, onClose }: CategoryPopupProps) {
+export function CategoryPopup({
+  open,
+  parentId,
+  siblings,
+  category,
+  onClose,
+}: CategoryPopupProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [emoji, setEmoji] = useState("📁");
-  const [order, setOrder] = useState(0);
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -34,13 +44,17 @@ export function CategoryPopup({ open, parentId, category, onClose }: CategoryPop
     setName(category?.name ?? "");
     setDescription(category?.description ?? "");
     setEmoji(category?.emoji ?? "📁");
-    setOrder(category?.order ?? 0);
     setError(null);
   }, [category, open]);
 
   if (!open) {
     return null;
   }
+
+  const siblingIds = orderedIds.filter((id) => id !== category?.id && id !== "__draft__");
+  const positionIndex = category?.id
+    ? Math.max(0, orderedIds.indexOf(category.id))
+    : Math.max(0, orderedIds.indexOf("__draft__"));
 
   function handleSubmit() {
     startTransition(async () => {
@@ -49,8 +63,9 @@ export function CategoryPopup({ open, parentId, category, onClose }: CategoryPop
         name,
         description,
         emoji,
-        order,
         parentId: category?.parentId ?? parentId ?? null,
+        siblingIds,
+        positionIndex,
       });
 
       if (!result.ok) {
@@ -93,11 +108,12 @@ export function CategoryPopup({ open, parentId, category, onClose }: CategoryPop
           </label>
 
           <label className="popup__field">
-            <span>Order</span>
-            <input
-              type="number"
-              value={order}
-              onChange={(event) => setOrder(Number(event.target.value))}
+            <span>Position</span>
+            <PositionList
+              currentId={category?.id}
+              draftLabel={name || "New category"}
+              items={siblings}
+              onChange={setOrderedIds}
             />
           </label>
 

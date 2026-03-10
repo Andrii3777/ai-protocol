@@ -10,20 +10,25 @@ type CategoryCardProps = {
 export function CategoryCard({ emoji, name, description, slug }: CategoryCardProps) {
   return (
     <article className="category-card">
-      <div className="category-card__emoji" aria-hidden="true">
-        {emoji}
+      <div className="category-card__header">
+        <div className="category-card__emoji" aria-hidden="true">
+          {emoji}
+        </div>
+
+        <h2 className="category-card__title">{name}</h2>
       </div>
 
       <div className="category-card__body">
-        <h2 className="category-card__title">{name}</h2>
         <p className="category-card__description">
           {description ?? "No description yet. Open this category to start organizing content."}
         </p>
       </div>
 
-      <Link className="category-card__link" href={`/${slug}`}>
-        Open
-      </Link>
+      <div className="category-card__footer">
+        <Link className="category-card__link" href={`/${slug}`}>
+          Open
+        </Link>
+      </div>
     </article>
   );
 }

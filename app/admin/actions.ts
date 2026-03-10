@@ -15,6 +15,78 @@ type ActionResult<T = undefined> = {
   data?: T;
 };
 
+function clampIndex(index: number, max: number) {
+  return Math.min(Math.max(index, 0), max);
+}
+
+async function reorderCategories(
+  parentId: string | null,
+  targetId: string,
+  siblingIds: string[],
+  positionIndex: number,
+) {
+  const siblings = await prisma.category.findMany({
+    where: {
+      parentId,
+      NOT: { id: targetId },
+    },
+    select: {
+      id: true,
+    },
+    orderBy: [{ order: "asc" }, { name: "asc" }],
+  });
+
+  const knownSiblingIds = new Set(siblings.map((sibling) => sibling.id));
+  const orderedSiblingIds = siblingIds.filter((id) => knownSiblingIds.has(id));
+  const missingSiblingIds = siblings
+    .map((sibling) => sibling.id)
+    .filter((id) => !orderedSiblingIds.includes(id));
+  const finalIds = [...orderedSiblingIds, ...missingSiblingIds];
+  finalIds.splice(clampIndex(positionIndex, finalIds.length), 0, targetId);
+
+  await prisma.$transaction(
+    finalIds.map((id, index) =>
+      prisma.category.update({
+        where: { id },
+        data: { order: index },
+      }),
+    ),
+  );
+}
+
+async function reorderTools(
+  categoryId: string,
+  targetId: string,
+  siblingIds: string[],
+  positionIndex: number,
+) {
+  const siblings = await prisma.item.findMany({
+    where: {
+      categoryId,
+      NOT: { id: targetId },
+    },
+    select: {
+      id: true,
+    },
+    orderBy: [{ order: "asc" }, { title: "asc" }],
+  });
+
+  const knownSiblingIds = new Set(siblings.map((sibling) => sibling.id));
+  const orderedSiblingIds = siblingIds.filter((id) => knownSiblingIds.has(id));
+  const missingSiblingIds = siblings.map((sibling) => sibling.id).filter((id) => !orderedSiblingIds.includes(id));
+  const finalIds = [...orderedSiblingIds, ...missingSiblingIds];
+  finalIds.splice(clampIndex(positionIndex, finalIds.length), 0, targetId);
+
+  await prisma.$transaction(
+    finalIds.map((id, index) =>
+      prisma.item.update({
+        where: { id },
+        data: { order: index },
+      }),
+    ),
+  );
+}
+
 async function makeUniqueCategorySlug(name: string, parentId: string | null, excludeId?: string) {
   const base = slugify(name);
 
@@ -136,14 +208,15 @@ export async function saveCategory(input: {
   description?: string;
   emoji: string;
   parentId?: string | null;
-  order?: number;
+  siblingIds?: string[];
+  positionIndex?: number;
 }): Promise<ActionResult> {
   try {
     const name = input.name.trim();
     const emoji = input.emoji.trim();
     const description = input.description?.trim() || null;
     const parentId = input.parentId || null;
-    const order = input.order ?? 0;
+    const siblingIds = input.siblingIds ?? [];
 
     if (!name) {
       return { ok: false, message: "Category name is required." };
@@ -155,16 +228,26 @@ export async function saveCategory(input: {
 
     const slug = await makeUniqueCategorySlug(name, parentId, input.id);
 
+    let categoryId = input.id;
+
     if (input.id) {
       await prisma.category.update({
         where: { id: input.id },
-        data: { name, slug, description, emoji, parentId, order },
+        data: { name, slug, description, emoji, parentId },
       });
     } else {
-      await prisma.category.create({
-        data: { name, slug, description, emoji, parentId, order },
+      const category = await prisma.category.create({
+        data: { name, slug, description, emoji, parentId },
+        select: { id: true },
       });
+      categoryId = category.id;
     }
+
+    if (!categoryId) {
+      return { ok: false, message: "Failed to resolve category id." };
+    }
+
+    await reorderCategories(parentId, categoryId, siblingIds, input.positionIndex ?? siblingIds.length);
 
     revalidatePath("/");
     revalidatePath("/admin");
@@ -186,15 +269,16 @@ export async function saveTool(input: {
   image?: string;
   link: string;
   badge?: string | null;
-  order?: number;
+  siblingIds?: string[];
+  positionIndex?: number;
 }): Promise<ActionResult> {
   try {
     const title = input.title.trim();
     const description = input.description?.trim() || null;
     const image = input.image?.trim() || null;
     const link = input.link.trim();
-    const order = input.order ?? 0;
     const badge = input.badge ? (input.badge as Badge) : null;
+    const siblingIds = input.siblingIds ?? [];
 
     if (!title) {
       return { ok: false, message: "Tool title is required." };
@@ -204,16 +288,26 @@ export async function saveTool(input: {
       return { ok: false, message: "Tool link must start with http:// or https://." };
     }
 
+    let itemId = input.id;
+
     if (input.id) {
       await prisma.item.update({
         where: { id: input.id },
-        data: { categoryId: input.categoryId, title, description, image, link, badge, order },
+        data: { categoryId: input.categoryId, title, description, image, link, badge },
       });
     } else {
-      await prisma.item.create({
-        data: { categoryId: input.categoryId, title, description, image, link, badge, order },
+      const item = await prisma.item.create({
+        data: { categoryId: input.categoryId, title, description, image, link, badge },
+        select: { id: true },
       });
+      itemId = item.id;
     }
+
+    if (!itemId) {
+      return { ok: false, message: "Failed to resolve tool id." };
+    }
+
+    await reorderTools(input.categoryId, itemId, siblingIds, input.positionIndex ?? siblingIds.length);
 
     revalidatePath("/admin");
 
