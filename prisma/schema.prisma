@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  // Slugs are generated at the app layer via slugify(name) with numeric suffix collision handling.
+  slug        String
+  description String?
+  emoji       String
+  order       Int        @default(0)
+
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Category[] @relation("CategoryTree")
+
+  items       Item[]
+  documents   Document[]
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+  @@unique([slug, parentId])
+}
+
+model Item {
+  id          String     @id @default(uuid())
+  title       String
+  description String?
+  image       String?
+  link        String
+  badge       Badge?
+  order       Int        @default(0)
+
+  categoryId  String
+  category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  documents   Document[]
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([categoryId])
+}
+
+model Document {
+  id          String          @id @default(uuid())
+  title       String
+  slug        String          @unique
+
+  // App-level validation must enforce exactly one parent before insert/update.
+  itemId      String?
+  item        Item?           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  // Backed by a manual Postgres CHECK constraint in prisma/migrations.
+  categoryId  String?
+  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  blocks      DocumentBlock[]
+
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([itemId])
+  @@index([categoryId])
+}
+
+model DocumentBlock {
+  id          String   @id @default(uuid())
+  type        String
+  content     Json
+  order       Int
+
+  documentId  String
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@index([documentId])
+}
+
+enum Badge {
+  recommended
+  new
+  popular
+  experimental
+  internal
+}
