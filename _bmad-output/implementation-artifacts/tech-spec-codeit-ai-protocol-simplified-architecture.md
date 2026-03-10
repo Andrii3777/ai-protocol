@@ -2,8 +2,8 @@
 title: 'CodeIT AI Protocol Simplified Architecture'
 slug: 'codeit-ai-protocol-simplified-architecture'
 created: '2026-03-10T16:03:02+02:00'
-status: 'ready-for-dev'
-stepsCompleted: [1, 2, 3, 4]
+status: 'implemented'
+stepsCompleted: [1, 2, 3, 4, 5, 6, 7]
 tech_stack: ['Next.js 14 App Router', 'TypeScript', 'PostgreSQL', 'Prisma ORM', 'Redux Toolkit', 'BlockNote']
 files_to_modify: ['app/layout.tsx', 'app/page.tsx', 'prisma/schema.prisma', 'app/admin/page.tsx']
 code_patterns: ['Clean Slate Next.js setup', 'Vibe Coding', 'Prisma schema first', 'Redux global state']
@@ -163,37 +163,37 @@ enum Badge {
 
 ### Tasks
 
-- [ ] Task 1: Setup Prisma Schema
+- [x] Task 1: Setup Prisma Schema
   - File: `prisma/schema.prisma`
   - Action: Define Category, Item, Document, DocumentBlock, and Badge ENUM. Include relations with `onDelete: Cascade`, self-referencing (Category tree), and `@@index` mappings for all foreign keys for fast querying. Run migration.
   - Notes: Ensure slug generation strategy is defined (`slug = slugify(name)`, with collision handling like `-2`, `-3`). Ensure an app-level validation constraint is strictly defined for Document creation, AND create a custom manual SQL migration to add a Postgres `CHECK` constraint: `ALTER TABLE "Document" ADD CONSTRAINT document_parent_check CHECK (("itemId" IS NOT NULL AND "categoryId" IS NULL) OR ("itemId" IS NULL AND "categoryId" IS NOT NULL));`
-- [ ] Task 2: Implement Base App Layout and State
+- [x] Task 2: Implement Base App Layout and State
   - File: `app/layout.tsx`, `store/store.ts`
   - Action: Setup Redux Provider, create the central header (island) with root categories and Admin link. Ensure header categories link directly to their root category slug (e.g., `/development`, `/life`).
   - Notes: Include global styling to match the vibe requirements.
-- [ ] Task 3: Root Categories View (Home Page)
+- [x] Task 3: Root Categories View (Home Page)
   - File: `app/page.tsx`, `components/CategoryCard.tsx`
   - Action: Fetch root categories (parentId = null) using Prisma. Render using CategoryCard (emoji, name, description, Open button) in a 4-column layout.
-- [ ] Task 4: Nested Category & Item View
+- [x] Task 4: Nested Category & Item View
   - File: `app/[categorySlug]/page.tsx`, `components/ItemCard.tsx`
   - Action: Fetch category by slug, load children categories and items. Render a "Back" button at top right. Display categories in 4-card rows, and items in 2-card rows.
-- [ ] Task 5: Admin Tree View
+- [x] Task 5: Admin Tree View
   - File: `app/admin/page.tsx`
   - Action: Fetch the entire tree structure using a single recursive query or nested Prisma include (`include: { children: { include: { children: true, items: true } }, items: true, documents: true }`). Render as a fully expanded tree. Implement Hover actions: Edit, Add, Delete. Add "Add" menu for root level.
-- [ ] Task 6: Admin CRUD Popups
+- [x] Task 6: Admin CRUD Popups
   - File: `components/admin/CategoryPopup.tsx`, `components/admin/ToolPopup.tsx`, `components/admin/DocumentPopup.tsx`
   - Action: Implement popup forms for managing entities. Handle URL Open Graph metadata extraction in ToolPopup automatically. Add an **"Override metadata"** toggle in `ToolPopup` so the admin can manually fix bad `og:title` or `og:image`. Enforce strict validation on `link` inputs to start with `https://` or `http://` to prevent `javascript:` injection.
-- [ ] Task 7: Integrate BlockNote Editor
+- [x] Task 7: Integrate BlockNote Editor
   - File: `components/admin/DocumentPopup.tsx`, `app/docs/[slug]/page.tsx`
   - Action: Embed BlockNote in the Document popup. Create a standalone route to view documents with the read-only version of the editor.
 
 ### Acceptance Criteria
 
-- [ ] AC 1: Given no categories exist, when an admin navigates to `/admin` and clicks "Add Category", then a popup form appears, and upon submission, the new category is visible in the tree and root page.
-- [ ] AC 2: Given an existing tree, when an admin deletes a category, then a warning appears detailing that all subcategories, items, and documents will be deleted.
-- [ ] AC 3: Given forming a new Tool Card, when an admin pastes a valid URL, then the system automatically fetches the Open Graph metadata (Title, Description, Image) and populates the form.
-- [ ] AC 4: Given a user on a subcategory page, when the user looks at the top right, then a "Back" button is visible and navigating it leads to the parent category.
-- [ ] AC 5: Given a category view, when items are displayed, then they are strictly rendered 2 per row, showing the external image, title as a link, description, and badge.
+- [x] AC 1: Given no categories exist, when an admin navigates to `/admin` and clicks "Add Category", then a popup form appears, and upon submission, the new category is visible in the tree and root page.
+- [x] AC 2: Given an existing tree, when an admin deletes a category, then a warning appears detailing that all subcategories, items, and documents will be deleted.
+- [x] AC 3: Given forming a new Tool Card, when an admin pastes a valid URL, then the system automatically fetches the Open Graph metadata (Title, Description, Image) and populates the form.
+- [x] AC 4: Given a user on a subcategory page, when the user looks at the top right, then a "Back" button is visible and navigating it leads to the parent category.
+- [x] AC 5: Given a category view, when items are displayed, then they are strictly rendered 2 per row, showing the external image, title as a link, description, and badge.
 
 ## Additional Context
 
