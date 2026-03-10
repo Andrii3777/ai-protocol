@@ -7,6 +7,8 @@ import { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { Providers } from "@/app/providers";
 
+import "@blocknote/core/fonts/inter.css";
+import "@blocknote/mantine/style.css";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({

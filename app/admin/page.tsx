@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { unstable_noStore as noStore } from "next/cache";
 
 import { AdminTreeClient } from "@/app/admin/AdminTreeClient";
+import { fromDocumentBlockRows } from "@/lib/document-blocks";
 import { prisma } from "@/lib/prisma";
 
 type CategoryRow = {
@@ -33,12 +34,20 @@ type TreeCategory = {
     image: string | null;
     link: string;
     order: number;
+    documents: {
+      id: string;
+      title: string;
+      slug: string;
+      itemId: string | null;
+      blocks: unknown[];
+    }[];
   }[];
   documents: {
     id: string;
     title: string;
     slug: string;
     categoryId: string | null;
+    blocks: unknown[];
   }[];
 };
 
@@ -98,10 +107,15 @@ async function getAdminTree() {
         title: true,
         slug: true,
         categoryId: true,
-      },
-      where: {
-        categoryId: {
-          not: null,
+        itemId: true,
+        blocks: {
+          select: {
+            type: true,
+            content: true,
+          },
+          orderBy: {
+            order: "asc",
+          },
         },
       },
       orderBy: [{ createdAt: "asc" }, { title: "asc" }],
@@ -119,24 +133,47 @@ async function getAdminTree() {
       image: item.image,
       link: item.link,
       order: item.order,
+      documents: [],
     });
     itemMap.set(item.categoryId, list);
   }
 
   const documentMap = new Map<string, TreeCategory["documents"]>();
+  const itemDocumentMap = new Map<string, TreeCategory["items"][number]["documents"]>();
   for (const document of documents) {
-    if (!document.categoryId) {
-      continue;
+    if (document.categoryId) {
+      const list = documentMap.get(document.categoryId) ?? [];
+      list.push({
+        id: document.id,
+        title: document.title,
+        slug: document.slug,
+        categoryId: document.categoryId,
+        blocks: fromDocumentBlockRows(document.blocks),
+      });
+      documentMap.set(document.categoryId, list);
     }
 
-    const list = documentMap.get(document.categoryId) ?? [];
-    list.push({
-      id: document.id,
-      title: document.title,
-      slug: document.slug,
-      categoryId: document.categoryId,
-    });
-    documentMap.set(document.categoryId, list);
+    if (document.itemId) {
+      const list = itemDocumentMap.get(document.itemId) ?? [];
+      list.push({
+        id: document.id,
+        title: document.title,
+        slug: document.slug,
+        itemId: document.itemId,
+        blocks: fromDocumentBlockRows(document.blocks),
+      });
+      itemDocumentMap.set(document.itemId, list);
+    }
+  }
+
+  for (const [categoryId, categoryItems] of itemMap.entries()) {
+    itemMap.set(
+      categoryId,
+      categoryItems.map((item) => ({
+        ...item,
+        documents: itemDocumentMap.get(item.id) ?? [],
+      })),
+    );
   }
 
   const categoryMap = new Map<string, TreeCategory>();

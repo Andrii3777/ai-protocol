@@ -26,12 +26,20 @@ type TreeCategory = {
     image: string | null;
     link: string;
     order: number;
+    documents: {
+      id: string;
+      title: string;
+      slug: string;
+      itemId: string | null;
+      blocks: unknown[];
+    }[];
   }[];
   documents: {
     id: string;
     title: string;
     slug: string;
     categoryId: string | null;
+    blocks: unknown[];
   }[];
 };
 
@@ -71,6 +79,7 @@ type PopupState =
         title: string;
         categoryId?: string | null;
         itemId?: string | null;
+        blocks?: unknown[];
       };
     };
 
@@ -263,6 +272,7 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                           id: document.id,
                           title: document.title,
                           categoryId: document.categoryId,
+                          blocks: document.blocks,
                         },
                       })
                     }
@@ -287,6 +297,53 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                 </div>
               </li>
             ))}
+          </ul>
+        ) : null}
+
+        {category.items.length > 0 ? (
+          <ul className="tree-leaf-list">
+            {category.items.flatMap((item) =>
+              item.documents.map((document) => (
+                <li key={document.id} className="tree-leaf tree-leaf--nested">
+                  <div className="tree-leaf__content">
+                    <span className="tree-leaf__type">Tool Doc</span>
+                    <Link
+                      className="tree-leaf__title tree-leaf__title--link"
+                      href={`/docs/${document.slug}`}
+                    >
+                      {document.title}
+                    </Link>
+                  </div>
+
+                  <div className="tree-leaf__actions">
+                    <button
+                      className="tree-action"
+                      onClick={() =>
+                        setPopup({
+                          type: "document-edit",
+                          document: {
+                            id: document.id,
+                            title: document.title,
+                            itemId: document.itemId,
+                            blocks: document.blocks,
+                          },
+                        })
+                      }
+                      type="button"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="tree-action tree-action--danger"
+                      onClick={() => handleDelete("document", document.id, "Delete this document?")}
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              )),
+            )}
           </ul>
         ) : null}
 

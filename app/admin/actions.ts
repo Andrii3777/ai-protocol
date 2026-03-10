@@ -4,6 +4,7 @@ import { Badge } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import * as cheerio from "cheerio";
 
+import { toDocumentBlockRows } from "@/lib/document-blocks";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { isValidExternalUrl, requireDocumentParent } from "@/lib/validators";
@@ -230,11 +231,13 @@ export async function saveDocument(input: {
   title: string;
   categoryId?: string | null;
   itemId?: string | null;
+  blocks?: unknown[];
 }): Promise<ActionResult> {
   try {
     const title = input.title.trim();
     const categoryId = input.categoryId || null;
     const itemId = input.itemId || null;
+    const blockRows = toDocumentBlockRows(input.blocks);
 
     if (!title) {
       return { ok: false, message: "Document title is required." };
@@ -250,17 +253,47 @@ export async function saveDocument(input: {
     const slug = await makeUniqueDocumentSlug(title, input.id);
 
     if (input.id) {
-      await prisma.document.update({
-        where: { id: input.id },
-        data: { title, slug, categoryId, itemId },
+      await prisma.$transaction(async (tx) => {
+        await tx.document.update({
+          where: { id: input.id },
+          data: { title, slug, categoryId, itemId },
+        });
+
+        if (input.blocks) {
+          await tx.documentBlock.deleteMany({
+            where: { documentId: input.id },
+          });
+
+          if (blockRows.length > 0) {
+            await tx.documentBlock.createMany({
+              data: blockRows.map((block) => ({
+                ...block,
+                documentId: input.id as string,
+              })),
+            });
+          }
+        }
       });
     } else {
-      await prisma.document.create({
-        data: { title, slug, categoryId, itemId },
+      await prisma.$transaction(async (tx) => {
+        const document = await tx.document.create({
+          data: { title, slug, categoryId, itemId },
+          select: { id: true },
+        });
+
+        if (blockRows.length > 0) {
+          await tx.documentBlock.createMany({
+            data: blockRows.map((block) => ({
+              ...block,
+              documentId: document.id,
+            })),
+          });
+        }
       });
     }
 
     revalidatePath("/admin");
+    revalidatePath(`/docs/${slug}`);
 
     return { ok: true };
   } catch (error) {

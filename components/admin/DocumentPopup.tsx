@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { PartialBlock } from "@blocknote/core";
+import { useCreateBlockNote } from "@blocknote/react";
+import { BlockNoteView } from "@blocknote/mantine";
+import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { saveDocument } from "@/app/admin/actions";
 
@@ -11,11 +14,20 @@ type DocumentPopupProps = {
     title: string;
     categoryId?: string | null;
     itemId?: string | null;
+    blocks?: unknown[];
   } | null;
   categoryId?: string | null;
   itemId?: string | null;
   onClose: () => void;
 };
+
+function toInitialContent(blocks?: unknown[]) {
+  if (!blocks || blocks.length === 0) {
+    return undefined;
+  }
+
+  return blocks as PartialBlock[];
+}
 
 export function DocumentPopup({
   open,
@@ -27,6 +39,14 @@ export function DocumentPopup({
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const initialContent = useMemo(() => toInitialContent(document?.blocks), [document?.blocks]);
+  const editor = useCreateBlockNote(
+    {
+      initialContent,
+    },
+    [document?.id, open],
+  );
 
   useEffect(() => {
     if (!open) {
@@ -48,6 +68,7 @@ export function DocumentPopup({
         title,
         categoryId: document?.categoryId ?? categoryId ?? null,
         itemId: document?.itemId ?? itemId ?? null,
+        blocks: editor.document as unknown[],
       });
 
       if (!result.ok) {
@@ -61,7 +82,7 @@ export function DocumentPopup({
 
   return (
     <div className="popup-backdrop" role="dialog" aria-modal="true">
-      <div className="popup">
+      <div className="popup popup--wide">
         <div className="popup__header">
           <h2 className="popup__title">{document ? "Edit Document" : "Add Document"}</h2>
           <button className="popup__close" onClick={onClose} type="button">
@@ -75,10 +96,9 @@ export function DocumentPopup({
             <input value={title} onChange={(event) => setTitle(event.target.value)} />
           </label>
 
-          <p className="popup__hint">
-            BlockNote editing lands in Task 7. This popup currently creates the validated document
-            shell only.
-          </p>
+          <div className="popup__editor">
+            <BlockNoteView editor={editor} />
+          </div>
 
           {error ? <p className="popup__error">{error}</p> : null}
         </div>

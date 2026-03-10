@@ -47,8 +47,24 @@ async function getCategory(slug: string) {
           image: true,
           link: true,
           badge: true,
+          documents: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+            },
+            orderBy: [{ createdAt: "asc" }, { title: "asc" }],
+          },
         },
         orderBy: [{ order: "asc" }, { title: "asc" }],
+      },
+      documents: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+        },
+        orderBy: [{ createdAt: "asc" }, { title: "asc" }],
       },
     },
   });
@@ -116,13 +132,33 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 image={item.image}
                 link={item.link}
                 title={item.title}
+                documents={item.documents}
               />
             ))}
           </div>
         </section>
       ) : null}
 
-      {category.children.length === 0 && category.items.length === 0 ? (
+      {category.documents.length > 0 ? (
+        <section className="category-section">
+          <div className="category-section__header">
+            <h2 className="category-section__title">Documents</h2>
+          </div>
+
+          <div className="document-links">
+            {category.documents.map((document) => (
+              <Link key={document.id} className="document-link-card" href={`/docs/${document.slug}`}>
+                <span className="document-link-card__eyebrow">Document</span>
+                <span className="document-link-card__title">{document.title}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {category.children.length === 0 &&
+      category.items.length === 0 &&
+      category.documents.length === 0 ? (
         <div className="category-view__empty">
           <h2 className="category-view__empty-title">This category is still empty</h2>
           <p className="category-view__empty-copy">

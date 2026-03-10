@@ -6,9 +6,14 @@ type ItemCardProps = {
   image: string | null;
   link: string;
   badge: string | null;
+  documents?: {
+    id: string;
+    title: string;
+    slug: string;
+  }[];
 };
 
-export function ItemCard({ title, description, image, link, badge }: ItemCardProps) {
+export function ItemCard({ title, description, image, link, badge, documents = [] }: ItemCardProps) {
   return (
     <article className="item-card">
       <div className="item-card__media">
@@ -33,6 +38,23 @@ export function ItemCard({ title, description, image, link, badge }: ItemCardPro
         <p className="item-card__description">
           {description ?? "No description yet. Open the external tool page for more details."}
         </p>
+
+        {documents.length > 0 ? (
+          <div className="item-card__documents">
+            <span className="item-card__documents-label">Documents</span>
+            <div className="item-card__documents-list">
+              {documents.map((document) => (
+                <Link
+                  key={document.id}
+                  className="item-card__document-link"
+                  href={`/docs/${document.slug}`}
+                >
+                  {document.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );
