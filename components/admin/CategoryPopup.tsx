@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 
 import { saveCategory } from "@/app/admin/actions";
 import { PositionList } from "@/components/admin/PositionList";
+import { useLockBodyScroll } from "@/components/admin/useLockBodyScroll";
 
 type CategoryPopupProps = {
   open: boolean;
@@ -35,6 +36,8 @@ export function CategoryPopup({
   const [orderedIds, setOrderedIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useLockBodyScroll(open);
 
   useEffect(() => {
     if (!open) {

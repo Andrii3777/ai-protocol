@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 
 import { extractToolMetadata, saveTool } from "@/app/admin/actions";
 import { PositionList } from "@/components/admin/PositionList";
+import { useLockBodyScroll } from "@/components/admin/useLockBodyScroll";
 
 type ToolPopupProps = {
   open: boolean;
@@ -36,7 +37,12 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
   const [overrideMetadata, setOverrideMetadata] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [metadataStatus, setMetadataStatus] = useState<string | null>(null);
+  const [metadataState, setMetadataState] = useState<"idle" | "loading" | "success" | "error">(
+    "idle",
+  );
   const [isPending, startTransition] = useTransition();
+
+  useLockBodyScroll(open);
 
   useEffect(() => {
     if (!open) {
@@ -51,30 +57,58 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
     setOverrideMetadata(Boolean(item));
     setError(null);
     setMetadataStatus(null);
+    setMetadataState("idle");
   }, [item, open]);
 
   useEffect(() => {
-    if (!open || !link || overrideMetadata) {
+    if (!open) {
       return;
     }
 
+    if (!link) {
+      setMetadataState("idle");
+      setMetadataStatus("Paste a link and we'll try to fill Title, Description, and Image URL.");
+      return;
+    }
+
+    if (overrideMetadata) {
+      setMetadataState("idle");
+      setMetadataStatus("Auto-fill is off. Title, Description, and Image URL stay fully manual.");
+      return;
+    }
+
+    const requestedLink = link;
+    let isActive = true;
+
     const timeout = setTimeout(() => {
+      setMetadataState("loading");
+      setMetadataStatus("Fetching page metadata and updating the fields from the link...");
+
       startTransition(async () => {
-        const result = await extractToolMetadata(link);
+        const result = await extractToolMetadata(requestedLink);
+
+        if (!isActive) {
+          return;
+        }
 
         if (!result.ok || !result.data) {
+          setMetadataState("error");
           setMetadataStatus(result.message ?? "Metadata fetch failed.");
           return;
         }
 
-        setTitle((current) => current || result.data?.title || "");
-        setDescription((current) => current || result.data?.description || "");
-        setImage((current) => current || result.data?.image || "");
-        setMetadataStatus("Metadata loaded.");
+        setTitle(result.data.title || "");
+        setDescription(result.data.description || "");
+        setImage(result.data.image || "");
+        setMetadataState("success");
+        setMetadataStatus("Metadata loaded. Title, Description, and Image URL were updated from the link.");
       });
     }, 500);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      isActive = false;
+      clearTimeout(timeout);
+    };
   }, [link, open, overrideMetadata, startTransition]);
 
   if (!open) {
@@ -125,16 +159,48 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             <input value={link} onChange={(event) => setLink(event.target.value)} />
           </label>
 
+          <div className="popup__autofill">
+            <div className="popup__autofill-header">
+              <strong>Auto-fill from link</strong>
+              <span
+                className={`popup__status-badge popup__status-badge--${metadataState}`}
+                aria-live="polite"
+              >
+                {metadataState === "loading"
+                  ? "Loading..."
+                  : metadataState === "success"
+                    ? "Loaded"
+                    : metadataState === "error"
+                      ? "Problem"
+                      : overrideMetadata
+                        ? "Manual"
+                        : "Ready"}
+              </span>
+            </div>
+            <p className="popup__hint">
+              After you paste a link, the form can pull in the page title, description, and preview
+              image for you. If you change the link again, these fields will update to match the new
+              page.
+            </p>
+            {metadataStatus ? (
+              <p
+                className={
+                  metadataState === "error" ? "popup__error popup__error--inline" : "popup__hint"
+                }
+              >
+                {metadataStatus}
+              </p>
+            ) : null}
+          </div>
+
           <label className="popup__toggle">
             <input
               checked={overrideMetadata}
               onChange={(event) => setOverrideMetadata(event.target.checked)}
               type="checkbox"
             />
-            <span>Override metadata</span>
+            <span>Fill fields manually</span>
           </label>
-
-          {metadataStatus ? <p className="popup__hint">{metadataStatus}</p> : null}
 
           <label className="popup__field">
             <span>Title</span>
@@ -154,6 +220,20 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             <span>Image URL</span>
             <input value={image} onChange={(event) => setImage(event.target.value)} />
           </label>
+
+          {image ? (
+            <div className="popup__image-preview">
+              <p className="popup__image-preview-label">Image preview</p>
+              <img
+                alt={title || "Tool preview"}
+                className="popup__image-preview-media"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+                src={image}
+              />
+            </div>
+          ) : null}
 
           <label className="popup__field">
             <span>Badge</span>

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { deleteEntity } from "@/app/admin/actions";
 import { CategoryPopup } from "@/components/admin/CategoryPopup";
+import { DeleteConfirmPopup } from "@/components/admin/DeleteConfirmPopup";
 import { DocumentPopup } from "@/components/admin/DocumentPopup";
 import { ToolPopup } from "@/components/admin/ToolPopup";
 
@@ -96,6 +96,17 @@ type PopupState =
       };
     };
 
+type DeletePopupState =
+  | { open: false }
+  | {
+      open: true;
+      entityType: "category" | "item" | "document";
+      entityId: string;
+      title: string;
+      message: string;
+      confirmLabel: string;
+    };
+
 type AdminTreeClientProps = {
   tree: TreeCategory[];
 };
@@ -116,31 +127,36 @@ function toToolSiblings(items: TreeCategory["items"]): SiblingOption[] {
 
 export function AdminTreeClient({ tree }: AdminTreeClientProps) {
   const [popup, setPopup] = useState<PopupState>({ type: "none" });
+  const [deletePopup, setDeletePopup] = useState<DeletePopupState>({ open: false });
   const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending] = useTransition();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   function closePopup() {
     setPopup({ type: "none" });
   }
 
-  function handleDelete(
+  function closeDeletePopup() {
+    setDeletePopup({ open: false });
+  }
+
+  function handleDeleteRequest(
     type: "category" | "item" | "document",
     id: string,
-    warning: string,
+    options: {
+      title: string;
+      message: string;
+      confirmLabel: string;
+    },
   ) {
     setError(null);
-
-    if (!window.confirm(warning)) {
-      return;
-    }
-
-    startTransition(async () => {
-      const result = await deleteEntity({ type, id });
-
-      if (!result.ok) {
-        setError(result.message ?? "Delete failed.");
-      }
+    setDeletePopup({
+      open: true,
+      entityType: type,
+      entityId: id,
+      title: options.title,
+      message: options.message,
+      confirmLabel: options.confirmLabel,
     });
   }
 
@@ -224,7 +240,13 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
             </button>
             <button
               className="tree-action tree-action--danger"
-              onClick={() => handleDelete("item", item.id, "Delete this tool and its documents?")}
+              onClick={() =>
+                handleDeleteRequest("item", item.id, {
+                  title: "Delete Tool",
+                  message: "Deleting this tool will also remove all documents attached to it.",
+                  confirmLabel: "Delete Tool",
+                })
+              }
               type="button"
             >
               Delete
@@ -275,7 +297,13 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                   </button>
                   <button
                     className="tree-action tree-action--danger"
-                    onClick={() => handleDelete("document", document.id, "Delete this document?")}
+                    onClick={() =>
+                      handleDeleteRequest("document", document.id, {
+                        title: "Delete Document",
+                        message: "This document will be permanently removed.",
+                        confirmLabel: "Delete Document",
+                      })
+                    }
                     type="button"
                   >
                     Delete
@@ -394,10 +422,15 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
             <button
               className="tree-action tree-action--danger"
               onClick={() =>
-                handleDelete(
+                handleDeleteRequest(
                   "category",
                   category.id,
-                  "Deleting this category will remove all subcategories, tools, and documents. Continue?",
+                  {
+                    title: "Delete Category",
+                    message:
+                      "Deleting this category will remove all subcategories, tools, and documents. This action cannot be undone.",
+                    confirmLabel: "Delete Category",
+                  },
                 )
               }
               type="button"
@@ -465,7 +498,13 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                   </button>
                   <button
                     className="tree-action tree-action--danger"
-                    onClick={() => handleDelete("document", document.id, "Delete this document?")}
+                    onClick={() =>
+                      handleDeleteRequest("document", document.id, {
+                        title: "Delete Document",
+                        message: "This document will be permanently removed.",
+                        confirmLabel: "Delete Document",
+                      })
+                    }
                     type="button"
                   >
                     Delete
@@ -546,6 +585,16 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
         itemId={popup.type === "document-create" ? popup.itemId : null}
         onClose={closePopup}
         open={popup.type === "document-create" || popup.type === "document-edit"}
+      />
+      <DeleteConfirmPopup
+        confirmLabel={deletePopup.open ? deletePopup.confirmLabel : "Delete"}
+        id={deletePopup.open ? deletePopup.entityId : ""}
+        message={deletePopup.open ? deletePopup.message : ""}
+        onClose={closeDeletePopup}
+        onError={(message) => setError(message || null)}
+        open={deletePopup.open}
+        title={deletePopup.open ? deletePopup.title : ""}
+        type={deletePopup.open ? deletePopup.entityType : "document"}
       />
 
       {isPending ? <p className="popup__hint">Updating tree...</p> : null}

@@ -803,6 +803,10 @@ select {
   width: min(960px, 100%);
 }
 
+.popup--confirm {
+  width: min(560px, 100%);
+}
+
 .popup__header,
 .popup__footer {
   display: flex;
@@ -829,6 +833,12 @@ select {
   gap: 14px;
 }
 
+.popup__copy {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.6;
+}
+
 .popup__field {
   display: flex;
   flex-direction: column;
@@ -845,6 +855,55 @@ select {
   background: #fffdf8;
 }
 
+.popup__autofill {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid rgba(45, 31, 20, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 248, 234, 0.72);
+}
+
+.popup__autofill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.popup__status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.popup__status-badge--idle {
+  background: rgba(45, 31, 20, 0.08);
+  color: var(--muted);
+}
+
+.popup__status-badge--loading {
+  background: rgba(185, 91, 48, 0.14);
+  color: #8a441e;
+}
+
+.popup__status-badge--success {
+  background: rgba(65, 125, 77, 0.14);
+  color: #2f6a3a;
+}
+
+.popup__status-badge--error {
+  background: rgba(157, 43, 43, 0.12);
+  color: #9d2b2b;
+}
+
 .popup__toggle {
   display: inline-flex;
   align-items: center;
@@ -856,9 +915,34 @@ select {
   color: #9d2b2b;
 }
 
+.popup__error--inline {
+  font-size: 0.95rem;
+}
+
 .popup__hint {
   margin: 0;
   color: var(--muted);
+}
+
+.popup__image-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.popup__image-preview-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.popup__image-preview-media {
+  width: min(220px, 100%);
+  max-height: 140px;
+  object-fit: cover;
+  border: 1px solid rgba(45, 31, 20, 0.12);
+  border-radius: 18px;
+  background: #fffdf8;
 }
 
 .popup__editor {
@@ -866,6 +950,16 @@ select {
   border-radius: 18px;
   overflow: hidden;
   background: #fffdf8;
+}
+
+.popup__footer--end {
+  justify-content: flex-end;
+}
+
+.tree-action--danger-solid {
+  background: #9d2b2b;
+  border-color: transparent;
+  color: #fff7ef;
 }
 
 .position-list {

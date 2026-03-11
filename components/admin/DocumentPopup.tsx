@@ -6,6 +6,7 @@ import { BlockNoteView } from "@blocknote/mantine";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { saveDocument } from "@/app/admin/actions";
+import { useLockBodyScroll } from "@/components/admin/useLockBodyScroll";
 
 type DocumentPopupProps = {
   open: boolean;
@@ -39,6 +40,8 @@ export function DocumentPopup({
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useLockBodyScroll(open);
 
   const initialContent = useMemo(() => toInitialContent(document?.blocks), [document?.blocks]);
   const editor = useCreateBlockNote(
