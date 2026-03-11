@@ -1,12 +1,20 @@
 "use client";
 
-import { PartialBlock } from "@blocknote/core";
+import { Block, PartialBlock } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { saveDocument } from "@/app/admin/actions";
 import { useLockBodyScroll } from "@/components/admin/useLockBodyScroll";
+import {
+  createBookmarkEmbedBlock,
+  createYouTubeEmbedBlock,
+  documentSchema,
+  getBookmarkUrlFromBlock,
+  getYouTubeUrlFromBlock,
+} from "@/components/documents/blocknoteSchema";
+import { createEmptyLinkPreview, LinkPreviewData } from "@/lib/link-preview";
 
 type DocumentPopupProps = {
   open: boolean;
@@ -40,6 +48,8 @@ export function DocumentPopup({
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const isAutoEmbeddingRef = useRef(false);
+  const processingBlockIdsRef = useRef(new Set<string>());
 
   useLockBodyScroll(open);
 
@@ -47,6 +57,42 @@ export function DocumentPopup({
   const editor = useCreateBlockNote(
     {
       initialContent,
+      schema: documentSchema,
+      pasteHandler: ({ event, editor, defaultPasteHandler }) => {
+        const pastedText = event.clipboardData?.getData("text/plain")?.trim();
+        const match = pastedText
+          ? getYouTubeUrlFromBlock({
+              type: "paragraph",
+              content: [{ text: pastedText }],
+            })
+          : null;
+
+        if (!match) {
+          return defaultPasteHandler();
+        }
+
+        event.preventDefault();
+
+        const currentBlock = editor.getTextCursorPosition().block;
+        const replacement = createYouTubeEmbedBlock(match.text, match.videoId);
+        const currentBlockText = getYouTubeUrlFromBlock(currentBlock as Block<any, any, any>);
+
+        if (
+          currentBlock.type === "paragraph" &&
+          (!currentBlockText || currentBlockText.text === pastedText || !currentBlock.content?.length)
+        ) {
+          editor.replaceBlocks([currentBlock], [replacement]);
+        } else {
+          const insertedBlocks = editor.insertBlocks([replacement], currentBlock, "after");
+          const insertedBlock = insertedBlocks[0];
+
+          if (insertedBlock) {
+            editor.setTextCursorPosition(insertedBlock, "end");
+          }
+        }
+
+        return true;
+      },
     },
     [document?.id, open],
   );
@@ -83,6 +129,80 @@ export function DocumentPopup({
     });
   }
 
+  async function loadLinkPreview(url: string): Promise<LinkPreviewData> {
+    try {
+      const response = await fetch(`/api/link-preview?url=${encodeURIComponent(url)}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to load preview.");
+      }
+
+      return (await response.json()) as LinkPreviewData;
+    } catch {
+      return createEmptyLinkPreview(url);
+    }
+  }
+
+  function handleEditorChange() {
+    if (isAutoEmbeddingRef.current) {
+      isAutoEmbeddingRef.current = false;
+      return;
+    }
+
+    const candidate = editor.document.find((block) => getYouTubeUrlFromBlock(block as Block<any, any, any>));
+
+    if (!candidate) {
+      return;
+    }
+
+    const match = getYouTubeUrlFromBlock(candidate as Block<any, any, any>);
+
+    if (!match) {
+      return;
+    }
+
+    isAutoEmbeddingRef.current = true;
+    editor.replaceBlocks([candidate], [createYouTubeEmbedBlock(match.text, match.videoId)]);
+
+    return;
+
+    let bookmarkBlock: Block<any, any, any> | null = null;
+    let bookmarkUrl: string | null = null;
+
+    for (const block of editor.document) {
+      const candidateUrl = getBookmarkUrlFromBlock(block as Block<any, any, any>);
+
+      if (candidateUrl) {
+        bookmarkBlock = block as Block<any, any, any>;
+        bookmarkUrl = candidateUrl;
+        break;
+      }
+    }
+
+    if (!bookmarkBlock || !bookmarkUrl) {
+      return;
+    }
+
+    const resolvedBookmarkBlock = bookmarkBlock!;
+    const resolvedBookmarkUrl = bookmarkUrl!;
+    const bookmarkBlockId = resolvedBookmarkBlock.id;
+
+    if (processingBlockIdsRef.current.has(bookmarkBlockId)) {
+      return;
+    }
+
+    processingBlockIdsRef.current.add(bookmarkBlockId);
+
+    void loadLinkPreview(resolvedBookmarkUrl)
+      .then((preview) => {
+        isAutoEmbeddingRef.current = true;
+        editor.replaceBlocks([resolvedBookmarkBlock], [createBookmarkEmbedBlock(preview)]);
+      })
+      .finally(() => {
+        processingBlockIdsRef.current.delete(bookmarkBlockId);
+      });
+  }
+
   return (
     <div className="popup-backdrop" role="dialog" aria-modal="true">
       <div className="popup popup--wide">
@@ -116,7 +236,7 @@ export function DocumentPopup({
           </div>
 
           <div className={`popup__editor${document ? "" : " popup__editor--new"}`}>
-            <BlockNoteView editor={editor} />
+            <BlockNoteView editor={editor} onChange={handleEditorChange} />
           </div>
 
           {error ? <p className="popup__error">{error}</p> : null}

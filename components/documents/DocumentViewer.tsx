@@ -5,6 +5,8 @@ import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useState } from "react";
 
+import { documentSchema } from "@/components/documents/blocknoteSchema";
+
 type DocumentViewerProps = {
   blocks: unknown[];
 };
@@ -12,6 +14,7 @@ type DocumentViewerProps = {
 export function DocumentViewer({ blocks }: DocumentViewerProps) {
   const editor = useCreateBlockNote({
     initialContent: (blocks.length > 0 ? blocks : undefined) as PartialBlock[] | undefined,
+    schema: documentSchema,
   });
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
 
