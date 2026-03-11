@@ -99,7 +99,23 @@ export function DocumentPopup({
             <input value={title} onChange={(event) => setTitle(event.target.value)} />
           </label>
 
-          <div className="popup__editor">
+          <div className="popup__editor-note">
+            <span className="popup__editor-note-badge">Editor</span>
+            <p className="popup__editor-note-copy">
+              Rich text for this document is powered by{" "}
+              <a
+                className="popup__editor-note-link"
+                href="https://www.blocknotejs.org/"
+                rel="noreferrer"
+                target="_blank"
+              >
+                BlockNote
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className={`popup__editor${document ? "" : " popup__editor--new"}`}>
             <BlockNoteView editor={editor} />
           </div>
 

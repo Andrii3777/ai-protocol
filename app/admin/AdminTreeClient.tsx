@@ -200,7 +200,14 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
 
           <div className="tree-leaf__content">
             <span className="tree-leaf__type">Tool</span>
-            <span className="tree-leaf__title">{item.title}</span>
+            <Link
+              className="tree-leaf__title tree-leaf__title--link"
+              href={item.link}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {item.title}
+            </Link>
             {item.badge ? <span className="tree-leaf__badge">{item.badge}</span> : null}
             {hasDocuments ? (
               <span className="tree-leaf__count">
@@ -350,7 +357,11 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                 {category.emoji}
               </span>
               <div>
-                <h2 className="tree-card__title">{category.name}</h2>
+                <h2 className="tree-card__title">
+                  <Link className="tree-card__title-link" href={`/${category.slug}`}>
+                    {category.name}
+                  </Link>
+                </h2>
                 <p className="tree-card__slug">/{category.slug}</p>
               </div>
             </div>

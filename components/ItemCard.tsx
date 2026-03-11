@@ -16,7 +16,7 @@ type ItemCardProps = {
 export function ItemCard({ title, description, image, link, badge, documents = [] }: ItemCardProps) {
   return (
     <article className="item-card">
-      <div className="item-card__media">
+      <Link className="item-card__media" href={link} rel="noreferrer" target="_blank">
         {image ? (
           <>
             <img
@@ -30,7 +30,7 @@ export function ItemCard({ title, description, image, link, badge, documents = [
         ) : (
           <div className="item-card__image item-card__image--placeholder">No preview</div>
         )}
-      </div>
+      </Link>
 
       <div className="item-card__body">
         <div className="item-card__meta">

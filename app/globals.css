@@ -355,11 +355,18 @@ select {
 .item-card__media {
   grid-area: media;
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 22px;
   background: rgba(45, 31, 20, 0.08);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.item-card__media:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(61, 40, 21, 0.12);
 }
 
 .item-card__image {
@@ -677,6 +684,10 @@ select {
   font-size: 1.2rem;
 }
 
+.tree-card__title-link:hover {
+  color: var(--accent-strong);
+}
+
 .tree-card__slug {
   margin: 4px 0 0;
   color: var(--muted);
@@ -950,6 +961,62 @@ select {
   border-radius: 18px;
   overflow: hidden;
   background: #fffdf8;
+  --bn-colors-editor-background: #fffdf8;
+  --bn-colors-menu-background: #fffaf0;
+  --bn-colors-tooltip-background: #f4ead9;
+  --bn-colors-hovered-background: #f7efe2;
+  --bn-colors-border: #eadfcd;
+  --bn-colors-shadow: rgba(61, 40, 21, 0.12);
+  --bn-colors-side-menu: #c5b49f;
+}
+
+.popup__editor--new {
+  min-height: 420px;
+}
+
+.popup__editor--new .bn-container,
+.popup__editor--new .bn-editor {
+  min-height: 420px;
+}
+
+.popup__editor-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(185, 91, 48, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 248, 234, 0.98), rgba(255, 255, 255, 0.92));
+}
+
+.popup__editor-note-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(185, 91, 48, 0.12);
+  color: var(--accent-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.popup__editor-note-copy {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+  text-align: right;
+}
+
+.popup__editor-note-link {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.popup__editor-note-link:hover {
+  color: var(--accent);
 }
 
 .popup__footer--end {
@@ -1257,5 +1324,14 @@ select {
   .tree-children {
     margin-left: 12px;
     padding-left: 14px;
+  }
+
+  .popup__editor-note {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .popup__editor-note-copy {
+    text-align: left;
   }
 }
