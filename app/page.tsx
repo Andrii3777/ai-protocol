@@ -28,11 +28,8 @@ export default async function HomePage() {
     <section className="home">
       <div className="home__intro">
         <p className="home__eyebrow">AI Knowledge Hub</p>
-        <h1 className="home__title">Find the right toolchain, pattern, or guide in one place.</h1>
-        <p className="home__copy">
-          Browse root categories curated for the team. Each category opens into nested
-          workflows, documents, and external tool references.
-        </p>
+        <h1 className="home__title">Tools and guides for the team.</h1>
+        <p className="home__copy">Development and Life, organized in one place.</p>
       </div>
 
       {rootCategories.length > 0 ? (

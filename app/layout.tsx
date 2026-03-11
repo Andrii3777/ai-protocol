@@ -54,15 +54,15 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       <body className={spaceGrotesk.className}>
         <Providers>
           <div className="shell">
+            <Link className="shell__brand" href="/">
+              <span className="shell__brand-title" aria-label="CODEIT AI PROTOCOL">
+                CODE<span className="shell__brand-title-it">IT</span> AI PROTOCOL
+              </span>
+              <span className="shell__brand-tagline">BECAUSE WE KNOW HOW</span>
+            </Link>
+
             <header className="shell__header">
               <div className="shell__island">
-                <Link className="shell__brand" href="/">
-                  <span className="shell__brand-title">CodeIT AI Protocol</span>
-                  <span className="shell__brand-copy">
-                    Centralized AI tools, guides, and team practices
-                  </span>
-                </Link>
-
                 <nav aria-label="Root categories" className="shell__nav">
                   {rootCategories.length > 0 ? (
                     rootCategories.map((category: RootCategory) => (
@@ -77,11 +77,13 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                   ) : (
                     <span className="shell__empty">No root categories yet</span>
                   )}
-
-                  <Link className="shell__nav-link shell__nav-link--admin" href="/admin">
-                    Admin
-                  </Link>
                 </nav>
+
+                <div className="shell__actions">
+                  <Link className="shell__nav-link shell__nav-link--admin" href="/admin">
+                    Manage Content
+                  </Link>
+                </div>
               </div>
             </header>
 

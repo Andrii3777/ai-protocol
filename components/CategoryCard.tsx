@@ -15,7 +15,10 @@ export function CategoryCard({ emoji, name, description, slug }: CategoryCardPro
           {emoji}
         </div>
 
-        <h2 className="category-card__title">{name}</h2>
+        <div>
+          <p className="category-card__eyebrow">Knowledge Space</p>
+          <h2 className="category-card__title">{name}</h2>
+        </div>
       </div>
 
       <div className="category-card__body">

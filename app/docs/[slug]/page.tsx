@@ -71,6 +71,9 @@ export default async function DocumentPage({ params }: DocumentPageProps) {
         <div>
           <p className="document-page__eyebrow">Document</p>
           <h1 className="document-page__title">{document.title}</h1>
+          <p className="document-page__description">
+            Long-form team knowledge in a focused reading surface with full editor compatibility.
+          </p>
         </div>
 
         <Link className="category-view__back" href={backHref}>
