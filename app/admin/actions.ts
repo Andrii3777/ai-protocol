@@ -268,7 +268,7 @@ export async function saveTool(input: {
   description?: string;
   image?: string;
   link: string;
-  badge?: string | null;
+  badges?: string[];
   siblingIds?: string[];
   positionIndex?: number;
 }): Promise<ActionResult> {
@@ -277,7 +277,7 @@ export async function saveTool(input: {
     const description = input.description?.trim() || null;
     const image = input.image?.trim() || null;
     const link = input.link.trim();
-    const badge = input.badge ? (input.badge as Badge) : null;
+    const badges = (input.badges ?? []).filter((badge): badge is Badge => Object.values(Badge).includes(badge as Badge));
     const siblingIds = input.siblingIds ?? [];
 
     if (!title) {
@@ -293,11 +293,11 @@ export async function saveTool(input: {
     if (input.id) {
       await prisma.item.update({
         where: { id: input.id },
-        data: { categoryId: input.categoryId, title, description, image, link, badge },
+        data: { categoryId: input.categoryId, title, description, image, link, badges },
       });
     } else {
       const item = await prisma.item.create({
-        data: { categoryId: input.categoryId, title, description, image, link, badge },
+        data: { categoryId: input.categoryId, title, description, image, link, badges },
         select: { id: true },
       });
       itemId = item.id;

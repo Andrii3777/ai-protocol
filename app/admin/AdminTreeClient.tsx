@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@prisma/client";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
@@ -7,6 +8,7 @@ import { CategoryPopup } from "@/components/admin/CategoryPopup";
 import { DeleteConfirmPopup } from "@/components/admin/DeleteConfirmPopup";
 import { DocumentPopup } from "@/components/admin/DocumentPopup";
 import { ToolPopup } from "@/components/admin/ToolPopup";
+import { getToolBadgeMeta } from "@/lib/tool-badges";
 
 type TreeCategory = {
   id: string;
@@ -21,7 +23,7 @@ type TreeCategory = {
   items: {
     id: string;
     title: string;
-    badge: string | null;
+    badges: string[];
     description: string | null;
     image: string | null;
     link: string;
@@ -80,7 +82,7 @@ type PopupState =
         description: string | null;
         image: string | null;
         link: string;
-        badge: string | null;
+        badges: string[];
       };
       siblings: SiblingOption[];
     }
@@ -208,7 +210,22 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
             >
               {item.title}
             </Link>
-            {item.badge ? <span className="tree-leaf__badge">{item.badge}</span> : null}
+            {item.badges.length > 0 ? (
+              <div className="tree-leaf__badges">
+                {item.badges.map((badge) => {
+                  const meta = getToolBadgeMeta(badge as Badge);
+
+                  return (
+                    <span
+                      key={badge}
+                      className={`tool-badge tool-badge--${meta.tone} tree-leaf__badge`}
+                    >
+                      {meta.label}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : null}
             {hasDocuments ? (
               <span className="tree-leaf__count">
                 {item.documents.length} {item.documents.length === 1 ? "doc" : "docs"}
@@ -230,7 +247,7 @@ export function AdminTreeClient({ tree }: AdminTreeClientProps) {
                     description: item.description,
                     image: item.image,
                     link: item.link,
-                    badge: item.badge,
+                    badges: item.badges,
                   },
                 })
               }

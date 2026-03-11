@@ -411,17 +411,47 @@ select {
   justify-content: flex-end;
 }
 
-.item-card__badge {
+.item-card__badges,
+.tree-leaf__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tool-badge {
   display: inline-flex;
   align-items: center;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(185, 91, 48, 0.12);
-  color: var(--accent-strong);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.tool-badge--sky {
+  background: rgba(81, 167, 255, 0.16);
+  color: #1f5f9e;
+}
+
+.tool-badge--amber {
+  background: rgba(230, 166, 54, 0.16);
+  color: #8f5a00;
+}
+
+.tool-badge--green {
+  background: rgba(73, 153, 92, 0.16);
+  color: #2f6a3a;
+}
+
+.tool-badge--violet {
+  background: rgba(121, 91, 197, 0.16);
+  color: #5e43a0;
+}
+
+.tool-badge--slate {
+  background: rgba(85, 99, 118, 0.14);
+  color: #495667;
 }
 
 .item-card__title {
@@ -919,6 +949,63 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+
+.popup__badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.popup__badge-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgba(45, 31, 20, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.popup__badge-option input {
+  margin: 0;
+}
+
+.popup__badge-option:hover,
+.popup__badge-option--active {
+  transform: translateY(-1px);
+}
+
+.popup__badge-option--sky {
+  border-color: rgba(81, 167, 255, 0.24);
+  background: rgba(81, 167, 255, 0.08);
+  color: #1f5f9e;
+}
+
+.popup__badge-option--amber {
+  border-color: rgba(230, 166, 54, 0.24);
+  background: rgba(230, 166, 54, 0.08);
+  color: #8f5a00;
+}
+
+.popup__badge-option--green {
+  border-color: rgba(73, 153, 92, 0.24);
+  background: rgba(73, 153, 92, 0.08);
+  color: #2f6a3a;
+}
+
+.popup__badge-option--violet {
+  border-color: rgba(121, 91, 197, 0.24);
+  background: rgba(121, 91, 197, 0.08);
+  color: #5e43a0;
+}
+
+.popup__badge-option--slate {
+  border-color: rgba(85, 99, 118, 0.2);
+  background: rgba(85, 99, 118, 0.08);
+  color: #495667;
 }
 
 .popup__error {

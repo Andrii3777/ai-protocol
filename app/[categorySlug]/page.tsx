@@ -46,7 +46,7 @@ async function getCategory(slug: string) {
           description: true,
           image: true,
           link: true,
-          badge: true,
+          badges: true,
           documents: {
             select: {
               id: true,
@@ -127,7 +127,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             {category.items.map((item) => (
               <ItemCard
                 key={item.id}
-                badge={item.badge}
+                badges={item.badges}
                 description={item.description}
                 image={item.image}
                 link={item.link}

@@ -1,11 +1,13 @@
 import Link from "next/link";
 
+import { getToolBadgeMeta } from "@/lib/tool-badges";
+
 type ItemCardProps = {
   title: string;
   description: string | null;
   image: string | null;
   link: string;
-  badge: string | null;
+  badges: string[];
   documents?: {
     id: string;
     title: string;
@@ -13,7 +15,7 @@ type ItemCardProps = {
   }[];
 };
 
-export function ItemCard({ title, description, image, link, badge, documents = [] }: ItemCardProps) {
+export function ItemCard({ title, description, image, link, badges, documents = [] }: ItemCardProps) {
   return (
     <article className="item-card">
       <Link className="item-card__media" href={link} rel="noreferrer" target="_blank">
@@ -34,7 +36,19 @@ export function ItemCard({ title, description, image, link, badge, documents = [
 
       <div className="item-card__body">
         <div className="item-card__meta">
-          {badge ? <span className="item-card__badge">{badge}</span> : null}
+          {badges.length > 0 ? (
+            <div className="item-card__badges">
+              {badges.map((badge) => {
+                const meta = getToolBadgeMeta(badge);
+
+                return (
+                  <span key={badge} className={`tool-badge tool-badge--${meta.tone}`}>
+                    {meta.label}
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
 
         <h2 className="item-card__title">

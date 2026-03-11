@@ -6,6 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { extractToolMetadata, saveTool } from "@/app/admin/actions";
 import { PositionList } from "@/components/admin/PositionList";
 import { useLockBodyScroll } from "@/components/admin/useLockBodyScroll";
+import { TOOL_BADGE_OPTIONS } from "@/lib/tool-badges";
 
 type ToolPopupProps = {
   open: boolean;
@@ -20,19 +21,17 @@ type ToolPopupProps = {
     description: string | null;
     image: string | null;
     link: string;
-    badge: string | null;
+    badges: string[];
   } | null;
   onClose: () => void;
 };
-
-const badgeOptions = Object.values(Badge);
 
 export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPopupProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [link, setLink] = useState("");
-  const [badge, setBadge] = useState("");
+  const [selectedBadges, setSelectedBadges] = useState<Badge[]>([]);
   const [orderedIds, setOrderedIds] = useState<string[]>([]);
   const [overrideMetadata, setOverrideMetadata] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +52,7 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
     setDescription(item?.description ?? "");
     setImage(item?.image ?? "");
     setLink(item?.link ?? "");
-    setBadge(item?.badge ?? "");
+    setSelectedBadges((item?.badges ?? []) as Badge[]);
     setOverrideMetadata(Boolean(item));
     setError(null);
     setMetadataStatus(null);
@@ -120,6 +119,12 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
     ? Math.max(0, orderedIds.indexOf(item.id))
     : Math.max(0, orderedIds.indexOf("__draft__"));
 
+  function toggleBadge(badge: Badge) {
+    setSelectedBadges((current) =>
+      current.includes(badge) ? current.filter((itemBadge) => itemBadge !== badge) : [...current, badge],
+    );
+  }
+
   function handleSubmit() {
     startTransition(async () => {
       const result = await saveTool({
@@ -129,7 +134,7 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
         description,
         image,
         link,
-        badge: badge || null,
+        badges: selectedBadges,
         siblingIds,
         positionIndex,
       });
@@ -235,17 +240,28 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             </div>
           ) : null}
 
-          <label className="popup__field">
-            <span>Badge</span>
-            <select value={badge} onChange={(event) => setBadge(event.target.value)}>
-              <option value="">None</option>
-              {badgeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="popup__field">
+            <span>Badges</span>
+            <div className="popup__badge-grid">
+              {TOOL_BADGE_OPTIONS.map((option) => {
+                const checked = selectedBadges.includes(option.value);
+
+                return (
+                  <label
+                    key={option.value}
+                    className={`popup__badge-option popup__badge-option--${option.tone}${checked ? " popup__badge-option--active" : ""}`}
+                  >
+                    <input
+                      checked={checked}
+                      onChange={() => toggleBadge(option.value)}
+                      type="checkbox"
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
 
           <label className="popup__field">
             <span>Position</span>

@@ -29,7 +29,7 @@ type TreeCategory = {
   items: {
     id: string;
     title: string;
-    badge: string | null;
+    badges: string[];
     description: string | null;
     image: string | null;
     link: string;
@@ -92,7 +92,7 @@ async function getAdminTree() {
       select: {
         id: true,
         title: true,
-        badge: true,
+        badges: true,
         description: true,
         image: true,
         link: true,
@@ -128,7 +128,7 @@ async function getAdminTree() {
     list.push({
       id: item.id,
       title: item.title,
-      badge: item.badge,
+      badges: item.badges,
       description: item.description,
       image: item.image,
       link: item.link,
