@@ -84,13 +84,34 @@ export function CategoryPopup({
     <div className="popup-backdrop" role="dialog" aria-modal="true">
       <div className="popup">
         <div className="popup__header">
+          <button className="tree-action" onClick={onClose} type="button" title="Cancel">
+              <span className="tree-action__content">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                </svg>
+                <span className="tree-action__label">Cancel</span>
+              </span>
+            </button>
           <h2 className="popup__title">{category ? "Edit Category" : "Add Category"}</h2>
-          <button className="popup__close" onClick={onClose} type="button">
-            Close
-          </button>
+          <div className="popup__header-actions">
+            <button
+              className="tree-action tree-action--solid"
+              disabled={isPending}
+              onClick={handleSubmit}
+              type="button"
+              title="Save"
+            >
+              <span className="tree-action__content">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                </svg>
+                <span className="tree-action__label">{isPending ? "Saving..." : "Save"}</span>
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div className="popup__body">
+        <div className="popup__body popup__form-grid">
           <label className="popup__field">
             <span>Name</span>
             <input value={name} onChange={(event) => setName(event.target.value)} />
@@ -98,10 +119,10 @@ export function CategoryPopup({
 
           <label className="popup__field">
             <span>Emoji</span>
-            <input value={emoji} onChange={(event) => setEmoji(event.target.value)} />
+            <input className="popup__emoji-input" value={emoji} onChange={(event) => setEmoji(event.target.value)} />
           </label>
 
-          <label className="popup__field">
+          <label className="popup__field popup__field--full">
             <span>Description</span>
             <textarea
               rows={4}
@@ -110,7 +131,7 @@ export function CategoryPopup({
             />
           </label>
 
-          <label className="popup__field">
+          <label className="popup__field popup__field--full">
             <span>Position</span>
             <PositionList
               currentId={category?.id}
@@ -123,19 +144,7 @@ export function CategoryPopup({
           {error ? <p className="popup__error">{error}</p> : null}
         </div>
 
-        <div className="popup__footer">
-          <button className="tree-action" onClick={onClose} type="button">
-            Cancel
-          </button>
-          <button
-            className="tree-action tree-action--solid"
-            disabled={isPending}
-            onClick={handleSubmit}
-            type="button"
-          >
-            {isPending ? "Saving..." : "Save"}
-          </button>
-        </div>
+        <div className="popup__footer popup__footer--end" />
       </div>
     </div>
   );

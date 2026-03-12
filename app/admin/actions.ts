@@ -4,7 +4,7 @@ import { Badge } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import * as cheerio from "cheerio";
 
-import { toDocumentBlockRows } from "@/lib/document-blocks";
+import { fromDocumentBlockRows, toDocumentBlockRows } from "@/lib/document-blocks";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { isValidExternalUrl, requireDocumentParent } from "@/lib/validators";
@@ -97,7 +97,7 @@ async function makeUniqueCategorySlug(name: string, parentId: string | null, exc
   let candidate = base;
   let suffix = 2;
 
-  for (;;) {
+  for (; ;) {
     const existing = await prisma.category.findFirst({
       where: {
         parentId,
@@ -126,7 +126,7 @@ async function makeUniqueDocumentSlug(title: string, excludeId?: string) {
   let candidate = base;
   let suffix = 2;
 
-  for (;;) {
+  for (; ;) {
     const existing = await prisma.document.findFirst({
       where: {
         slug: candidate,
@@ -394,6 +394,33 @@ export async function saveDocument(input: {
     return {
       ok: false,
       message: error instanceof Error ? error.message : "Failed to save document.",
+    };
+  }
+}
+
+export async function getDocumentBlocks(documentId: string): Promise<ActionResult<{ blocks: unknown[] }>> {
+  try {
+    const blocks = await prisma.documentBlock.findMany({
+      where: { documentId },
+      select: {
+        type: true,
+        content: true,
+      },
+      orderBy: {
+        order: "asc",
+      },
+    });
+
+    return {
+      ok: true,
+      data: {
+        blocks: fromDocumentBlockRows(blocks),
+      },
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : "Failed to load document blocks.",
     };
   }
 }

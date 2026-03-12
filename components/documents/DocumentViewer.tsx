@@ -4,6 +4,8 @@ import { PartialBlock } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useState } from "react";
+import "@blocknote/core/fonts/inter.css";
+import "@blocknote/mantine/style.css";
 
 import { documentSchema } from "@/components/documents/blocknoteSchema";
 
@@ -13,27 +15,31 @@ type DocumentViewerProps = {
 
 export function DocumentViewer({ blocks }: DocumentViewerProps) {
   const editor = useCreateBlockNote({
-    initialContent: (blocks.length > 0 ? blocks : undefined) as PartialBlock[] | undefined,
+    initialContent: (blocks.length > 0 ? blocks : undefined) as
+      | PartialBlock[]
+      | undefined,
     schema: documentSchema,
   });
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
 
   async function handleCopy() {
     try {
-      const [html, markdown] = await Promise.all([
-        editor.blocksToHTMLLossy(editor.document),
-        editor.blocksToMarkdownLossy(editor.document),
-      ]);
+      const html = await editor.blocksToHTMLLossy(editor.document);
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+      const plain = temp.innerText;
 
       if ("ClipboardItem" in window) {
         const clipboardItem = new ClipboardItem({
           "text/html": new Blob([html], { type: "text/html" }),
-          "text/plain": new Blob([markdown], { type: "text/plain" }),
+          "text/plain": new Blob([plain], { type: "text/plain" }),
         });
 
         await navigator.clipboard.write([clipboardItem]);
       } else {
-        await navigator.clipboard.writeText(markdown);
+        await navigator.clipboard.writeText(plain);
       }
 
       setCopyState("copied");
@@ -55,7 +61,11 @@ export function DocumentViewer({ blocks }: DocumentViewerProps) {
         type="button"
       >
         {copyState === "copied" ? (
-          <svg aria-hidden="true" className="document-viewer__copy-icon" viewBox="0 0 24 24">
+          <svg
+            aria-hidden="true"
+            className="document-viewer__copy-icon"
+            viewBox="0 0 24 24"
+          >
             <path
               d="M5 12.5 9.2 16.7 19 7.3"
               fill="none"
@@ -66,7 +76,11 @@ export function DocumentViewer({ blocks }: DocumentViewerProps) {
             />
           </svg>
         ) : (
-          <svg aria-hidden="true" className="document-viewer__copy-icon" viewBox="0 0 24 24">
+          <svg
+            aria-hidden="true"
+            className="document-viewer__copy-icon"
+            viewBox="0 0 24 24"
+          >
             <path
               d="M9 9a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z"
               fill="none"

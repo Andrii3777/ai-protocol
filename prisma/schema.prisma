@@ -24,6 +24,10 @@ model Category {
 
   @@unique([slug, parentId])
   @@index([parentId])
+  @@index([name])
+  @@index([order])
+  @@index([parentId, order])
+  @@index([slug])
 }
 
 model Item {
@@ -41,6 +45,9 @@ model Item {
   category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@index([categoryId])
+  @@index([categoryId, order])
+  @@index([order])
+  @@index([title])
 }
 
 model Document {
@@ -57,6 +64,9 @@ model Document {
 
   @@index([itemId])
   @@index([categoryId])
+  @@index([createdAt])
+  @@index([slug])
+  @@index([title])
 }
 
 model DocumentBlock {
@@ -69,6 +79,8 @@ model DocumentBlock {
   document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@index([documentId])
+  @@index([documentId, order])
+  @@index([order])
 }
 
 enum Badge {

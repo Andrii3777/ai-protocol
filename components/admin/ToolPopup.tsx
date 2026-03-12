@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@prisma/client";
+import { Badge } from "@/lib/types";
 import { useEffect, useState, useTransition } from "react";
 
 import { extractToolMetadata, saveTool } from "@/app/admin/actions";
@@ -26,7 +26,13 @@ type ToolPopupProps = {
   onClose: () => void;
 };
 
-export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPopupProps) {
+export function ToolPopup({
+  open,
+  categoryId,
+  siblings,
+  item,
+  onClose,
+}: ToolPopupProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
@@ -36,9 +42,9 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
   const [overrideMetadata, setOverrideMetadata] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [metadataStatus, setMetadataStatus] = useState<string | null>(null);
-  const [metadataState, setMetadataState] = useState<"idle" | "loading" | "success" | "error">(
-    "idle",
-  );
+  const [metadataState, setMetadataState] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [isPending, startTransition] = useTransition();
 
   useLockBodyScroll(open);
@@ -66,13 +72,17 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
 
     if (!link) {
       setMetadataState("idle");
-      setMetadataStatus("Paste a link and we'll try to fill Title, Description, and Image URL.");
+      setMetadataStatus(
+        "Paste a link and we'll try to fill Title, Description, and Image URL.",
+      );
       return;
     }
 
     if (overrideMetadata) {
       setMetadataState("idle");
-      setMetadataStatus("Auto-fill is off. Title, Description, and Image URL stay fully manual.");
+      setMetadataStatus(
+        "Auto-fill is off. Title, Description, and Image URL stay fully manual.",
+      );
       return;
     }
 
@@ -81,7 +91,9 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
 
     const timeout = setTimeout(() => {
       setMetadataState("loading");
-      setMetadataStatus("Fetching page metadata and updating the fields from the link...");
+      setMetadataStatus(
+        "Fetching page metadata and updating the fields from the link...",
+      );
 
       startTransition(async () => {
         const result = await extractToolMetadata(requestedLink);
@@ -100,7 +112,9 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
         setDescription(result.data.description || "");
         setImage(result.data.image || "");
         setMetadataState("success");
-        setMetadataStatus("Metadata loaded. Title, Description, and Image URL were updated from the link.");
+        setMetadataStatus(
+          "Metadata loaded. Title, Description, and Image URL were updated from the link.",
+        );
       });
     }, 500);
 
@@ -114,14 +128,18 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
     return null;
   }
 
-  const siblingIds = orderedIds.filter((id) => id !== item?.id && id !== "__draft__");
+  const siblingIds = orderedIds.filter(
+    (id) => id !== item?.id && id !== "__draft__",
+  );
   const positionIndex = item?.id
     ? Math.max(0, orderedIds.indexOf(item.id))
     : Math.max(0, orderedIds.indexOf("__draft__"));
 
   function toggleBadge(badge: Badge) {
     setSelectedBadges((current) =>
-      current.includes(badge) ? current.filter((itemBadge) => itemBadge !== badge) : [...current, badge],
+      current.includes(badge)
+        ? current.filter((itemBadge) => itemBadge !== badge)
+        : [...current, badge],
     );
   }
 
@@ -152,19 +170,74 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
     <div className="popup-backdrop" role="dialog" aria-modal="true">
       <div className="popup">
         <div className="popup__header">
-          <h2 className="popup__title">{item ? "Edit Tool" : "Add Tool"}</h2>
-          <button className="popup__close" onClick={onClose} type="button">
-            Close
+          <button
+            className="tree-action"
+            onClick={onClose}
+            type="button"
+            title="Cancel"
+          >
+            <span className="tree-action__content">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+              >
+                <path
+                  d="M5 5l14 14M19 5L5 19"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                />
+              </svg>
+              <span className="tree-action__label">Cancel</span>
+            </span>
           </button>
+          <h2 className="popup__title">{item ? "Edit Tool" : "Add Tool"}</h2>
+          <div className="popup__header-actions">
+            <button
+              className="tree-action tree-action--solid"
+              disabled={isPending}
+              onClick={handleSubmit}
+              type="button"
+              title="Save"
+            >
+              <span className="tree-action__content">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                >
+                  <path
+                    d="M5 12l4 4 10-10"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.8"
+                  />
+                </svg>
+                <span className="tree-action__label">
+                  {isPending ? "Saving..." : "Save"}
+                </span>
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div className="popup__body">
-          <label className="popup__field">
+        <div className="popup__body popup__form-grid">
+          <label className="popup__field popup__field--full">
             <span>Link</span>
-            <input value={link} onChange={(event) => setLink(event.target.value)} />
+            <input
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+            />
           </label>
 
-          <div className="popup__autofill">
+          <div className="popup__autofill popup__field--full">
             <div className="popup__autofill-header">
               <strong>Auto-fill from link</strong>
               <span
@@ -183,14 +256,16 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
               </span>
             </div>
             <p className="popup__hint">
-              After you paste a link, the form can pull in the page title, description, and preview
-              image for you. If you change the link again, these fields will update to match the new
-              page.
+              After you paste a link, the form can pull in the page title,
+              description, and preview image for you. If you change the link
+              again, these fields will update to match the new page.
             </p>
             {metadataStatus ? (
               <p
                 className={
-                  metadataState === "error" ? "popup__error popup__error--inline" : "popup__hint"
+                  metadataState === "error"
+                    ? "popup__error popup__error--inline"
+                    : "popup__hint"
                 }
               >
                 {metadataStatus}
@@ -198,7 +273,7 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             ) : null}
           </div>
 
-          <label className="popup__toggle">
+          <label className="popup__toggle popup__field--full">
             <input
               checked={overrideMetadata}
               onChange={(event) => setOverrideMetadata(event.target.checked)}
@@ -207,12 +282,15 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             <span>Fill fields manually</span>
           </label>
 
-          <label className="popup__field">
+          <label className="popup__field popup__field--full">
             <span>Title</span>
-            <input value={title} onChange={(event) => setTitle(event.target.value)} />
+            <input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
           </label>
 
-          <label className="popup__field">
+          <label className="popup__field popup__field--full">
             <span>Description</span>
             <textarea
               rows={4}
@@ -223,7 +301,10 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
 
           <label className="popup__field">
             <span>Image URL</span>
-            <input value={image} onChange={(event) => setImage(event.target.value)} />
+            <input
+              value={image}
+              onChange={(event) => setImage(event.target.value)}
+            />
           </label>
 
           {image ? (
@@ -240,7 +321,7 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             </div>
           ) : null}
 
-          <div className="popup__field">
+          <div className="popup__field popup__field--full">
             <span>Badges</span>
             <div className="popup__badge-grid">
               {TOOL_BADGE_OPTIONS.map((option) => {
@@ -263,7 +344,7 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
             </div>
           </div>
 
-          <label className="popup__field">
+          <label className="popup__field popup__field--full">
             <span>Position</span>
             <PositionList
               currentId={item?.id}
@@ -276,19 +357,7 @@ export function ToolPopup({ open, categoryId, siblings, item, onClose }: ToolPop
           {error ? <p className="popup__error">{error}</p> : null}
         </div>
 
-        <div className="popup__footer">
-          <button className="tree-action" onClick={onClose} type="button">
-            Cancel
-          </button>
-          <button
-            className="tree-action tree-action--solid"
-            disabled={isPending}
-            onClick={handleSubmit}
-            type="button"
-          >
-            {isPending ? "Saving..." : "Save"}
-          </button>
-        </div>
+        <div className="popup__footer popup__footer--end" />
       </div>
     </div>
   );

@@ -2,7 +2,6 @@ import { Prisma } from "@prisma/client";
 import { unstable_noStore as noStore } from "next/cache";
 
 import { AdminTreeClient } from "@/app/admin/AdminTreeClient";
-import { fromDocumentBlockRows } from "@/lib/document-blocks";
 import { prisma } from "@/lib/prisma";
 
 type CategoryRow = {
@@ -39,7 +38,6 @@ type TreeCategory = {
       title: string;
       slug: string;
       itemId: string | null;
-      blocks: unknown[];
     }[];
   }[];
   documents: {
@@ -47,7 +45,6 @@ type TreeCategory = {
     title: string;
     slug: string;
     categoryId: string | null;
-    blocks: unknown[];
   }[];
 };
 
@@ -108,15 +105,6 @@ async function getAdminTree() {
         slug: true,
         categoryId: true,
         itemId: true,
-        blocks: {
-          select: {
-            type: true,
-            content: true,
-          },
-          orderBy: {
-            order: "asc",
-          },
-        },
       },
       orderBy: [{ createdAt: "asc" }, { title: "asc" }],
     }),
@@ -139,7 +127,10 @@ async function getAdminTree() {
   }
 
   const documentMap = new Map<string, TreeCategory["documents"]>();
-  const itemDocumentMap = new Map<string, TreeCategory["items"][number]["documents"]>();
+  const itemDocumentMap = new Map<
+    string,
+    TreeCategory["items"][number]["documents"]
+  >();
   for (const document of documents) {
     if (document.categoryId) {
       const list = documentMap.get(document.categoryId) ?? [];
@@ -148,7 +139,6 @@ async function getAdminTree() {
         title: document.title,
         slug: document.slug,
         categoryId: document.categoryId,
-        blocks: fromDocumentBlockRows(document.blocks),
       });
       documentMap.set(document.categoryId, list);
     }
@@ -160,7 +150,6 @@ async function getAdminTree() {
         title: document.title,
         slug: document.slug,
         itemId: document.itemId,
-        blocks: fromDocumentBlockRows(document.blocks),
       });
       itemDocumentMap.set(document.itemId, list);
     }
@@ -217,12 +206,14 @@ export default async function AdminPage() {
       <div className="admin-page__header">
         <div className="admin-page__copy">
           <p className="admin-page__eyebrow">Admin Panel</p>
-          <h1 className="admin-page__title">Manage the full AI knowledge tree.</h1>
+          <h1 className="admin-page__title">
+            Manage the full AI knowledge tree.
+          </h1>
           <p className="admin-page__description">
-            Categories, tools, and documents are shown fully expanded for fast structure edits.
+            Categories, tools, and documents are shown fully expanded for fast
+            structure edits.
           </p>
         </div>
-
       </div>
 
       <AdminTreeClient tree={tree} />

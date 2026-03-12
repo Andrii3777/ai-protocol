@@ -7,7 +7,12 @@ type CategoryCardProps = {
   slug: string;
 };
 
-export function CategoryCard({ emoji, name, description, slug }: CategoryCardProps) {
+export function CategoryCard({
+  emoji,
+  name,
+  description,
+  slug,
+}: CategoryCardProps) {
   return (
     <article className="category-card">
       <div className="category-card__header">
@@ -23,13 +28,36 @@ export function CategoryCard({ emoji, name, description, slug }: CategoryCardPro
 
       <div className="category-card__body">
         <p className="category-card__description">
-          {description ?? "No description yet. Open this category to start organizing content."}
+          {description ??
+            "No description yet. Open this category to start organizing content."}
         </p>
       </div>
 
       <div className="category-card__footer">
-        <Link className="category-card__link" href={`/${slug}`}>
-          Open
+        <Link
+          className="category-card__link"
+          href={`/${slug}`}
+          title="Open Category"
+          aria-label="Open Category"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+            <path
+              d="M5 12h12"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.8"
+            />
+            <path
+              d="M13 6l6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.8"
+            />
+          </svg>
         </Link>
       </div>
     </article>

@@ -1,4 +1,4 @@
-import { Badge } from "@prisma/client";
+import { Badge } from "@/lib/types";
 
 export const TOOL_BADGE_META: Record<
   Badge,

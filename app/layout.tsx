@@ -6,9 +6,8 @@ import { ReactNode } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { Providers } from "@/app/providers";
+import { HeaderNav } from "@/components/HeaderNav";
 
-import "@blocknote/core/fonts/inter.css";
-import "@blocknote/mantine/style.css";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -63,27 +62,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
             <header className="shell__header">
               <div className="shell__island">
-                <nav aria-label="Root categories" className="shell__nav">
-                  {rootCategories.length > 0 ? (
-                    rootCategories.map((category: RootCategory) => (
-                      <Link
-                        key={category.id}
-                        className="shell__nav-link"
-                        href={`/${category.slug}`}
-                      >
-                        {category.name}
-                      </Link>
-                    ))
-                  ) : (
-                    <span className="shell__empty">No root categories yet</span>
-                  )}
-                </nav>
-
-                <div className="shell__actions">
-                  <Link className="shell__nav-link shell__nav-link--admin" href="/admin">
-                    Manage Content
-                  </Link>
-                </div>
+                <HeaderNav rootCategories={rootCategories} />
               </div>
             </header>
 
