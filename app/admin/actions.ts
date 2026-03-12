@@ -213,7 +213,20 @@ export async function saveCategory(input: {
 }): Promise<ActionResult> {
   try {
     const name = input.name.trim();
-    const emoji = input.emoji.trim();
+    let emoji = input.emoji.trim();
+    
+    if (emoji) {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+        const segments = Array.from(segmenter.segment(emoji));
+        if (segments.length > 0) {
+          emoji = segments[0].segment;
+        }
+      } else {
+        emoji = Array.from(emoji)[0] ?? "";
+      }
+    }
+
     const description = input.description?.trim() || null;
     const parentId = input.parentId || null;
     const siblingIds = input.siblingIds ?? [];

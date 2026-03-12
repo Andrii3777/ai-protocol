@@ -54,7 +54,9 @@ export function CategoryPopup({
     return null;
   }
 
-  const siblingIds = orderedIds.filter((id) => id !== category?.id && id !== "__draft__");
+  const siblingIds = orderedIds.filter(
+    (id) => id !== category?.id && id !== "__draft__",
+  );
   const positionIndex = category?.id
     ? Math.max(0, orderedIds.indexOf(category.id))
     : Math.max(0, orderedIds.indexOf("__draft__"));
@@ -84,15 +86,34 @@ export function CategoryPopup({
     <div className="popup-backdrop" role="dialog" aria-modal="true">
       <div className="popup">
         <div className="popup__header">
-          <button className="tree-action" onClick={onClose} type="button" title="Cancel">
-              <span className="tree-action__content">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-                  <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                </svg>
-                <span className="tree-action__label">Cancel</span>
-              </span>
-            </button>
-          <h2 className="popup__title">{category ? "Edit Category" : "Add Category"}</h2>
+          <button
+            className="tree-action"
+            onClick={onClose}
+            type="button"
+            title="Cancel"
+          >
+            <span className="tree-action__content">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+              >
+                <path
+                  d="M5 5l14 14M19 5L5 19"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                />
+              </svg>
+              <span className="tree-action__label">Cancel</span>
+            </span>
+          </button>
+          <h2 className="popup__title">
+            {category ? "Edit Category" : "Add Category"}
+          </h2>
           <div className="popup__header-actions">
             <button
               className="tree-action tree-action--solid"
@@ -102,10 +123,24 @@ export function CategoryPopup({
               title="Save"
             >
               <span className="tree-action__content">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-                  <path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                >
+                  <path
+                    d="M5 12l4 4 10-10"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.8"
+                  />
                 </svg>
-                <span className="tree-action__label">{isPending ? "Saving..." : "Save"}</span>
+                <span className="tree-action__label">
+                  {isPending ? "Saving..." : "Save"}
+                </span>
               </span>
             </button>
           </div>
@@ -114,13 +149,47 @@ export function CategoryPopup({
         <div className="popup__body popup__form-grid">
           <label className="popup__field">
             <span>Name</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} />
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
 
           <label className="popup__field">
             <span>Emoji</span>
-            <input className="popup__emoji-input" value={emoji} onChange={(event) => setEmoji(event.target.value)} />
+            <input
+              className="popup__emoji-input"
+              value={emoji}
+              onChange={(event) => {
+                const val = event.target.value;
+                if (!val) {
+                  setEmoji("");
+                  return;
+                }
+                
+                if (typeof Intl !== "undefined" && Intl.Segmenter) {
+                  const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+                  const segments = Array.from(segmenter.segment(val));
+                  setEmoji(segments[0].segment);
+                } else {
+                  setEmoji(Array.from(val)[0] ?? "");
+                }
+              }}
+            />
           </label>
+
+          <p className="popup__hint popup__field--full">
+            Pick the perfect emoji on{" "}
+            <a
+              className="popup__editor-note-link"
+              href="https://emojipedia.org/"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Emojipedia
+            </a>
+            .
+          </p>
 
           <label className="popup__field popup__field--full">
             <span>Description</span>
