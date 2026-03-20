@@ -363,7 +363,13 @@ export async function saveDocument(input: {
       await prisma.$transaction(async (tx) => {
         await tx.document.update({
           where: { id: input.id },
-          data: { title, slug, categoryId, itemId },
+          data: {
+            title,
+            slug,
+            categoryId,
+            itemId,
+            cachedBlocks: input.blocks ? (input.blocks as any) : undefined,
+          },
         });
 
         if (input.blocks) {
@@ -384,7 +390,13 @@ export async function saveDocument(input: {
     } else {
       await prisma.$transaction(async (tx) => {
         const document = await tx.document.create({
-          data: { title, slug, categoryId, itemId },
+          data: {
+            title,
+            slug,
+            categoryId,
+            itemId,
+            cachedBlocks: input.blocks ? (input.blocks as any) : undefined,
+          },
           select: { id: true },
         });
 
@@ -413,21 +425,34 @@ export async function saveDocument(input: {
 
 export async function getDocumentBlocks(documentId: string): Promise<ActionResult<{ blocks: unknown[] }>> {
   try {
-    const blocks = await prisma.documentBlock.findMany({
-      where: { documentId },
+    const document = await prisma.document.findUnique({
+      where: { id: documentId },
       select: {
-        type: true,
-        content: true,
-      },
-      orderBy: {
-        order: "asc",
+        cachedBlocks: true,
+        blocks: {
+          select: {
+            type: true,
+            content: true,
+          },
+          orderBy: {
+            order: "asc",
+          },
+        },
       },
     });
+
+    if (!document) {
+      return { ok: false, message: "Document not found." };
+    }
+
+    const blocks = document.cachedBlocks
+      ? (document.cachedBlocks as any)
+      : fromDocumentBlockRows(document.blocks);
 
     return {
       ok: true,
       data: {
-        blocks: fromDocumentBlockRows(blocks),
+        blocks,
       },
     };
   } catch (error) {

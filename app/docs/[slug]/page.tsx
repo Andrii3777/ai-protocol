@@ -12,14 +12,16 @@ type DocumentPageProps = {
   }>;
 };
 
-async function getDocument(slug: string) {
-  noStore();
+import { cache } from "react";
+import { revalidateTag } from "next/cache";
 
+async function getDocument(slug: string) {
   return prisma.document.findUnique({
     where: { slug },
     select: {
       title: true,
       slug: true,
+      cachedBlocks: true,
       category: {
         select: {
           name: true,
@@ -57,7 +59,9 @@ export default async function DocumentPage({ params }: DocumentPageProps) {
     notFound();
   }
 
-  const blocks = fromDocumentBlockRows(document.blocks);
+  const blocks = document.cachedBlocks 
+    ? (document.cachedBlocks as any) 
+    : fromDocumentBlockRows(document.blocks);
   const backHref = document.category?.slug
     ? `/${document.category.slug}`
     : document.item?.category.slug

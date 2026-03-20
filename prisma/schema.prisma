@@ -51,16 +51,17 @@ model Item {
 }
 
 model Document {
-  id         String          @id @default(uuid())
-  title      String
-  slug       String          @unique
-  itemId     String?
-  categoryId String?
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
-  category   Category?       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  item       Item?           @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  blocks     DocumentBlock[]
+  id           String          @id @default(uuid())
+  title        String
+  slug         String          @unique
+  itemId       String?
+  categoryId   String?
+  cachedBlocks Json?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  category     Category?       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  item         Item?           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  blocks       DocumentBlock[]
 
   @@index([itemId])
   @@index([categoryId])
