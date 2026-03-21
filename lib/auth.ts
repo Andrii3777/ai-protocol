@@ -50,6 +50,8 @@ export const auth = betterAuth({
 
         return {
           email,
+          name: typeof profile.name === "string" ? profile.name : email.split("@")[0],
+          image: typeof profile.picture === "string" ? profile.picture : undefined,
         };
       },
       prompt: "select_account",

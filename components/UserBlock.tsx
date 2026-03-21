@@ -39,6 +39,7 @@ export function UserBlock({ email, image }: UserBlockProps) {
             alt={email}
             className="user-block__avatar"
             height={34}
+            referrerPolicy="no-referrer"
             src={image}
             width={34}
           />
