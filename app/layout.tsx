@@ -7,6 +7,7 @@ import { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { Providers } from "@/app/providers";
 import { HeaderNav } from "@/components/HeaderNav";
+import { getAdminSession } from "@/lib/auth";
 
 import "./globals.css";
 
@@ -44,9 +45,22 @@ type RootLayoutProps = {
 };
 
 type RootCategory = Awaited<ReturnType<typeof getRootCategories>>[number];
+type HeaderViewer = {
+  email: string;
+  image: string | null;
+} | null;
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const rootCategories = await getRootCategories();
+  const [rootCategories, session] = await Promise.all([
+    getRootCategories(),
+    getAdminSession(),
+  ]);
+  const viewer: HeaderViewer = session
+    ? {
+        email: session.user.email,
+        image: session.user.image ?? null,
+      }
+    : null;
 
   return (
     <html lang="en">
@@ -62,7 +76,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
             <header className="shell__header">
               <div className="shell__island">
-                <HeaderNav rootCategories={rootCategories} />
+                <HeaderNav rootCategories={rootCategories} viewer={viewer} />
               </div>
             </header>
 

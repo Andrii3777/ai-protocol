@@ -2,8 +2,8 @@
 title: 'Authentication System Specification (Better Auth + Google OAuth)'
 slug: 'authentication-system-better-auth-google-oauth'
 created: '2026-03-21T00:00:00+02:00'
-status: 'ready-for-dev'
-stepsCompleted: [1, 2, 3, 4]
+status: 'implementation-complete'
+stepsCompleted: [1, 2, 3, 4, 5, 6, 7]
 tech_stack:
   - 'Next.js 14 App Router'
   - 'TypeScript'
@@ -167,7 +167,7 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
   - Action: Validate session in server actions before any mutation logic executes.
   - Action: If session validation fails in a server action, throw or reject immediately without executing mutation logic.
 
-- [ ] Task 5: Build the public admin login entry page.
+- [x] Task 5: Build the public admin login entry page.
   - File: `app/admin/login/page.tsx`
   - File: `lib/auth-client.ts`
   - Action: Build the public login page with the access explanation and `Login with Google` action.
@@ -175,7 +175,7 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
   - Action: Render the inline access-denied message when redirected back with an auth error or denial indicator.
   - Action: If the user already has a valid session, redirect from `/admin/login` to `/admin`.
 
-- [ ] Task 6: Update the header for admin entry and authenticated identity.
+- [x] Task 6: Update the header for admin entry and authenticated identity.
   - File: `app/layout.tsx`
   - File: `components/HeaderNav.tsx`
   - File: `app/globals.css`
@@ -184,7 +184,7 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
   - Action: Change `Manage Content` to link to `/admin/login`.
   - Action: Render avatar, email, and logout access in the header for authenticated users.
 
-- [ ] Task 7: Implement logout behavior.
+- [x] Task 7: Implement logout behavior.
   - File: `lib/auth-client.ts`
   - File: `components/HeaderNav.tsx` or the header identity component
   - Action: Create the Better Auth client wrapper used for `signIn.social` and `signOut`.
