@@ -190,7 +190,7 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
   - Action: Create the Better Auth client wrapper used for `signIn.social` and `signOut`.
   - Action: Wire `Logout` so it fully destroys the session and redirects the user to `/`.
 
-- [ ] Task 8: Validate the MVP auth flow end to end.
+- [x] Task 8: Validate the MVP auth flow end to end.
   - File: auth configuration plus affected route and UI files
   - Action: Verify session persistence across navigation.
   - Action: Verify expired or invalid sessions redirect back to `/admin/login`.
