@@ -1,6 +1,11 @@
 {
   "version": 1,
   "skills": {
+    "better-auth-best-practices": {
+      "source": "EpicenterHQ/epicenter",
+      "sourceType": "github",
+      "computedHash": "82b00c2523ada74549d53a3e82a57af943fa00f11fc8d05193314f5c9530ab40"
+    },
     "database-migrations": {
       "source": "affaan-m/everything-claude-code",
       "sourceType": "github",
