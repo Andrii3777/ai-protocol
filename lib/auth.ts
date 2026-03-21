@@ -1,5 +1,6 @@
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { APIError, betterAuth } from "better-auth";
+import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 
@@ -60,3 +61,19 @@ export const auth = betterAuth({
 });
 
 export type AuthSession = typeof auth.$Infer.Session;
+
+export async function getAdminSession() {
+  return auth.api.getSession({
+    headers: await headers(),
+  });
+}
+
+export async function requireAdminSession() {
+  const session = await getAdminSession();
+
+  if (!session) {
+    throw new Error("Unauthorized");
+  }
+
+  return session;
+}

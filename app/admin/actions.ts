@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import * as cheerio from "cheerio";
 
 import { fromDocumentBlockRows, toDocumentBlockRows } from "@/lib/document-blocks";
+import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { isValidExternalUrl, requireDocumentParent } from "@/lib/validators";
@@ -147,6 +148,8 @@ async function makeUniqueDocumentSlug(title: string, excludeId?: string) {
 export async function extractToolMetadata(
   link: string,
 ): Promise<ActionResult<{ title: string; description: string; image: string }>> {
+  await requireAdminSession();
+
   if (!isValidExternalUrl(link)) {
     return {
       ok: false,
@@ -211,6 +214,8 @@ export async function saveCategory(input: {
   siblingIds?: string[];
   positionIndex?: number;
 }): Promise<ActionResult> {
+  await requireAdminSession();
+
   try {
     const name = input.name.trim();
     let emoji = input.emoji.trim();
@@ -285,6 +290,8 @@ export async function saveTool(input: {
   siblingIds?: string[];
   positionIndex?: number;
 }): Promise<ActionResult> {
+  await requireAdminSession();
+
   try {
     const title = input.title.trim();
     const description = input.description?.trim() || null;
@@ -340,6 +347,8 @@ export async function saveDocument(input: {
   itemId?: string | null;
   blocks?: unknown[];
 }): Promise<ActionResult> {
+  await requireAdminSession();
+
   try {
     const title = input.title.trim();
     const categoryId = input.categoryId || null;
@@ -424,6 +433,8 @@ export async function saveDocument(input: {
 }
 
 export async function getDocumentBlocks(documentId: string): Promise<ActionResult<{ blocks: unknown[] }>> {
+  await requireAdminSession();
+
   try {
     const document = await prisma.document.findUnique({
       where: { id: documentId },
@@ -467,6 +478,8 @@ export async function deleteEntity(input: {
   type: "category" | "item" | "document";
   id: string;
 }): Promise<ActionResult> {
+  await requireAdminSession();
+
   try {
     if (input.type === "category") {
       await prisma.category.delete({ where: { id: input.id } });

@@ -1,7 +1,9 @@
 import { Prisma } from "@prisma/client";
 import { unstable_noStore as noStore } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { AdminTreeClient } from "@/app/admin/AdminTreeClient";
+import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 type CategoryRow = {
@@ -199,6 +201,12 @@ async function getAdminTree() {
 }
 
 export default async function AdminPage() {
+  const session = await getAdminSession();
+
+  if (!session) {
+    redirect("/admin/login");
+  }
+
   const tree = await getAdminTree();
 
   return (

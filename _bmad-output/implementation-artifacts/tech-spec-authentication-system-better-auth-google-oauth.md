@@ -150,14 +150,14 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
   - Action: Ignore the empty `20260321010000_add_better_auth_tables` folder as a source of truth and replace it with a valid Prisma-generated migration history.
   - Action: Ensure required indexes and uniqueness constraints for Better Auth tables are emitted by Prisma migrations.
 
-- [ ] Task 3: Mount Better Auth and add minimal middleware.
+- [x] Task 3: Mount Better Auth and add minimal middleware.
   - File: `app/api/auth/[...all]/route.ts`
   - File: `middleware.ts`
   - Action: Export the Better Auth GET and POST handlers using the official Next.js integration pattern.
   - Action: Add root middleware for `/admin/:path*` that excludes `/admin/login`.
   - Action: Check only for the presence of the Better Auth session cookie and redirect to `/admin/login` when the cookie is absent.
 
-- [ ] Task 4: Protect the admin server route and admin server actions.
+- [x] Task 4: Protect the admin server route and admin server actions.
   - File: `app/admin/page.tsx`
   - File: `app/admin/actions.ts`
   - File: `lib/auth.ts` or a shared server auth helper
