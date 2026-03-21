@@ -135,7 +135,7 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
 
 ### Tasks
 
-- [ ] Task 1: Set up Better Auth and Prisma auth schema.
+- [x] Task 1: Set up Better Auth and Prisma auth schema.
   - File: `package.json`
   - File: `prisma/schema.prisma`
   - File: `lib/auth.ts`
