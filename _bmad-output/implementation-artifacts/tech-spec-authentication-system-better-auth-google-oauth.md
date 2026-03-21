@@ -144,7 +144,7 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
   - Action: Define the minimal Better Auth Prisma models required for Google OAuth and database-backed sessions.
   - Action: Implement domain restriction once inside Better Auth configuration so non-`@codeit.pro` users are rejected before session creation.
 
-- [ ] Task 2: Generate Prisma migrations for auth tables.
+- [x] Task 2: Generate Prisma migrations for auth tables.
   - File: `prisma/migrations/*`
   - Action: Generate a valid Prisma migration from the final `prisma/schema.prisma` changes.
   - Action: Ignore the empty `20260321010000_add_better_auth_tables` folder as a source of truth and replace it with a valid Prisma-generated migration history.
