@@ -110,6 +110,22 @@ This approach handles both the Node.js environment and PostgreSQL out-of-the-box
    ```
    *To wipe the database completely, use `docker-compose down -v` to drop the underlying volume completely.*
 
+### Initial Database Setup & Seeding
+If you are setting up the database from scratch and want to populate it with the initial structure and sample data, you can use the provided SQL seed file (`prisma/seed-data.sql`).
+
+You can execute this seed file easily using a temporary Docker container (no local PostgreSQL client required):
+```bash
+docker run --rm -i postgres:17 \
+psql "$DATABASE_URL" \
+< prisma/seed-data.sql
+```
+*(Note: Ensure your `DATABASE_URL` environment variable is exported, or replace `"$DATABASE_URL"` directly with your connection string).*
+
+Alternatively, if you have `psql` installed locally:
+```bash
+psql "$DATABASE_URL" < prisma/seed-data.sql
+```
+
 ### Quick Access Links
 - **Public Portal**: [http://localhost:3000](http://localhost:3000)
 - **Admin Management**: [http://localhost:3000/admin](http://localhost:3000/admin) (Automatically redirects to `/admin/login` for authentication handling)
