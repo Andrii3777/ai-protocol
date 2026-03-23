@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { AdminTreeClient } from "@/app/admin/AdminTreeClient";
 import { AdminSkeleton } from "@/components/ui/AdminSkeleton";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
 // Separate component for loading tree data
 async function AdminTreeLoader() {

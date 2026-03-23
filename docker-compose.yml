@@ -1,39 +1,50 @@
+version: "3.8"
+
 services:
   app:
     build:
       context: .
-      target: dev
+      dockerfile: Dockerfile
+      args:
+        - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+        - BETTER_AUTH_URL=${BETTER_AUTH_URL}
+        - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+        - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+    container_name: codeit_ai_protocol_app
+    restart: always
     ports:
-      - "3000:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/.next
-    env_file:
-      - .env
+      - "19308:3000"
     environment:
-      # Use db host instead of localhost for docker networking
-      - DATABASE_URL=postgres://postgres:postgresql377@db:5432/codeit_ai_protocol
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://postgres:postgresql377@db:5432/codeit_ai_protocol
+
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL}
+
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+
     depends_on:
-      db:
-        condition: service_healthy
-    command: sh -c "npx prisma generate && npx prisma db push && npm run dev"
+      - db
+    networks:
+      - app-network
 
   db:
-    image: postgres:16-alpine
-    ports:
-      - "5432:5432"
+    image: postgres:17-alpine
+    container_name: codeit_ai_protocol_db
+    restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgresql377
       POSTGRES_DB: codeit_ai_protocol
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d codeit_ai_protocol"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
 
 volumes:
-  pgdata:
+  postgres_data:
