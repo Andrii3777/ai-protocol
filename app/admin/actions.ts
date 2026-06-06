@@ -160,7 +160,7 @@ export async function extractToolMetadata(
   try {
     const response = await fetch(link, {
       headers: {
-        "user-agent": "CodeIT AI Protocol Metadata Fetcher",
+        "user-agent": "AI Protocol Metadata Fetcher",
       },
       cache: "no-store",
     });

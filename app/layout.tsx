@@ -19,8 +19,8 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "CodeIT AI Protocol",
-    template: "%s | CodeIT AI Protocol",
+    default: "AI Protocol",
+    template: "%s | AI Protocol",
   },
   description: "Internal knowledge hub for AI tools, methods, and practices.",
 };
@@ -57,8 +57,8 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <Providers>
           <div className="shell">
             <Link className="shell__brand" href="/">
-              <span className="shell__brand-title" aria-label="CODEIT AI PROTOCOL">
-                CODE<span className="shell__brand-title-it">IT</span> AI PROTOCOL
+              <span className="shell__brand-title" aria-label="AI PROTOCOL">
+                AI PROTOCOL
               </span>
               <span className="shell__brand-tagline">BECAUSE WE KNOW HOW</span>
             </Link>

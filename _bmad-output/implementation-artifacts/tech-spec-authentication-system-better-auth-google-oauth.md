@@ -241,4 +241,4 @@ Integrate Better Auth into the existing Next.js 14 App Router application using 
 - All auth-related schema must be defined in `prisma/schema.prisma`, and migrations must be generated and applied only through Prisma.
 - The final decision for admin access must remain on the server route and server actions.
 - Keep the domain rule readable and centralized in Better Auth configuration so future maintainers do not have to debug implicit behavior spread across multiple layers.
-- The existing implementation artifact `tech-spec-codeit-ai-protocol-simplified-architecture.md` explicitly listed admin as open to all; this auth spec overrides only that part of the prior architecture.
+- The existing implementation artifact `tech-spec-ai-protocol-simplified-architecture.md` explicitly listed admin as open to all; this auth spec overrides only that part of the prior architecture.
