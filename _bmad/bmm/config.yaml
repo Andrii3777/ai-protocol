@@ -3,7 +3,7 @@
 # Version: 6.0.4
 # Date: 2026-03-04T22:57:08.329Z
 
-project_name: codeit-ai-protocol
+project_name: ai-protocol
 user_skill_level: intermediate
 planning_artifacts: "{project-root}/_bmad-output/planning-artifacts"
 implementation_artifacts: "{project-root}/_bmad-output/implementation-artifacts"

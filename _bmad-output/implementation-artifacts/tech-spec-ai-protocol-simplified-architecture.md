@@ -1,6 +1,6 @@
 ---
-title: 'CodeIT AI Protocol Simplified Architecture'
-slug: 'codeit-ai-protocol-simplified-architecture'
+title: 'AI Protocol Simplified Architecture'
+slug: 'ai-protocol-simplified-architecture'
 created: '2026-03-10T16:03:02+02:00'
 status: 'implemented'
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7]
@@ -10,7 +10,7 @@ code_patterns: ['Clean Slate Next.js setup', 'Vibe Coding', 'Prisma schema first
 test_patterns: ['None specified yet']
 ---
 
-# Tech-Spec: CodeIT AI Protocol Simplified Architecture
+# Tech-Spec: AI Protocol Simplified Architecture
 
 **Created:** 2026-03-10T16:03:02+02:00
 

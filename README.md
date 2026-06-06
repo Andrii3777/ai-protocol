@@ -1,4 +1,4 @@
-# CodeIT AI Protocol
+# AI Protocol
 
 ## Table of Contents
 - [Project Overview](#project-overview)
@@ -12,7 +12,7 @@
 - [API Documentation](#api-documentation)
 
 ## Project Overview
-The CodeIT AI Protocol is an internal enterprise portal designed to serve as a centralized, deeply structured knowledge hub. It catalogues AI tools, methodologies, and best practices. The goal is to simplify and unify employee access to AI tooling and documentation in a "vibe coding" style, maximizing utility with minimal overhead.
+AI Protocol is an internal enterprise portal designed to serve as a centralized, deeply structured knowledge hub. It catalogues AI tools, methodologies, and best practices. The goal is to simplify and unify employee access to AI tooling and documentation in a "vibe coding" style, maximizing utility with minimal overhead.
 
 Core concepts involve:
 - **Categories:** A fully nestable tree structure for organizing content (e.g., `Golden Path > NextJS AI Development`).
@@ -42,7 +42,7 @@ Create a `.env` file at the root of the project. The following variables are req
 
 ```env
 # Database connection for standard local or production execution
-DATABASE_URL=postgresql://postgres:postgresql377@localhost:5432/codeit_ai_protocol
+DATABASE_URL=postgresql://postgres:postgresql377@localhost:5432/ai_protocol
 
 # Better Auth configuration
 BETTER_AUTH_SECRET=your_generated_secret_here
@@ -53,7 +53,7 @@ GOOGLE_CLIENT_ID=your_google_oauth_client_id
 GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
 ```
 
-- **`DATABASE_URL`**: Used by Prisma to connect to PostgreSQL. Note: When running through Docker Compose (`docker-compose up`), the Next.js container automatically switches its internal host to `db` (`postgres://postgres:postgresql377@db:5432/codeit_ai_protocol`), so you only need `localhost` in your local `.env`.
+- **`DATABASE_URL`**: Used by Prisma to connect to PostgreSQL. Note: When running through Docker Compose (`docker-compose up`), the Next.js container automatically switches its internal host to `db` (`postgres://postgres:postgresql377@db:5432/ai_protocol`), so you only need `localhost` in your local `.env`.
 - **`BETTER_AUTH_SECRET`**: A random cryptic string used for signing authentication cookies and tokens.
 - **`BETTER_AUTH_URL`**: The canonical root URL of the project used by Better Auth for redirects and callback formulation.
 - **`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`**: OAuth credentials obtained from the Google Cloud Console.
